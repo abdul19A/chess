@@ -1,8 +1,5 @@
-RAYLIB_DIR = $(HOME)/libs/raylib/src
-
-
 LIBS = -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
-DEBUG = -g
+DEBUG = -g -DDEBUG_MODE
 CFLAGS = -O2
 CC = g++
 LIBS =-lraylib -lGL -lm -lpthread -ldl -lrt -lX11

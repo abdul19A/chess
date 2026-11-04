@@ -9,7 +9,6 @@
 #include <vector>
 #include <cmath>
 
-#define DEBUG_MODE
 namespace PieceTextureAttribute{
     const float ALPHA_MIN = 0.4f;
 }
