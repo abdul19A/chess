@@ -1,3 +1,4 @@
+#pragma once
 #include "textures.h"
 #include "states.h"
 #include "interactions.h"
@@ -7,13 +8,19 @@ std::string DEFAULT_GAME_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQ
 std::string DEFAULT_PIECES_PNG = "resources/chesspieces.png";
 
 class ChessGame{
-  ChessPosition currentPosition;
+  friend class ChessViewer;
   ChessTexture texture;
-  ChessPlayerInteraction interaction;
+  ChessPosition currentPosition;
+  ChessPlayerDragMove interaction;
   
+  // displaying board/pieces
   Vector2 topLeftOffset;
   float gridSize;
+  
+  // displaying last move
   Move lastMove;
+
+  // promotion
   bool isPromptingPromotion;
   Move promotionMove;
 
@@ -29,99 +36,20 @@ class ChessGame{
      promotionMove(INVALID_MOVE)
      {}
   private:
-  inline Vector2 getGridPosition(Position pos){
+  inline Vector2 getGridPosition(Position pos) const{
     return Vector2{
       (pos % 8) * gridSize + this->topLeftOffset.x,
       (pos / 8) * gridSize + this->topLeftOffset.y
     };
   }
-  inline Vector2 getGridCenter(Position pos){
+  inline Vector2 getGridCenter(Position pos) const{
     return Vector2{
       (pos % 8) * gridSize + this->topLeftOffset.x + gridSize/2,
       (pos / 8) * gridSize + this->topLeftOffset.y + gridSize/2
     };
   }
-  void DrawSelected(){
-    if (interaction.HasSelectedSquare()){
-      DrawTextureV(texture.getSelectedTexture(), 
-                   getGridPosition(interaction.getHighlightedPosition()), 
-                   WHITE);
-    }
-  }
-  void DrawSpot(){
-    if (interaction.HasSelectedSquare()){
-      Position highlightedSpot = interaction.getHighlightedPosition();
-      for (Position move: currentPosition.getMoves(highlightedSpot)){
-        DrawTextureV(texture.getSpotTexture(), getGridPosition(move), WHITE);
-      }
-    }
-  }
-  void DrawMoved(){
-    if (lastMove != INVALID_MOVE){
-      DrawTextureV(texture.getMovedTexture(), getGridPosition(lastMove.first), WHITE);
-      DrawTextureV(texture.getMovedTexture(), getGridPosition(lastMove.second), WHITE);
-    }
-  }
-  void DrawCheck(){
-    if (currentPosition.getIsInCheck()){
-      DrawTextureV(texture.getCheckTexture(), getGridPosition(currentPosition.getKingPosition()), WHITE);
-    }
-  }
-  void DrawPiece(Piece piece, Position pos){
-    const auto& pieceTexture = texture.getPieceTexture(piece);
-    Vector2 tl = getGridPosition(pos);
-    const PieceAttribute& p_attrib = PiecesAttributes.at(piece);
-    tl.x += (gridSize - pieceTexture.width)/2;
-    tl.y += (gridSize - pieceTexture.height)/2;
-    //DrawTextureV(pieceTexture, tl, WHITE); <- weird clipping behavior due to float size
-    DrawTextureV(pieceTexture, {std::floor(tl.x), std::floor(tl.y)}, WHITE);
 
-    #ifdef DEBUG_MODE
-      DrawRectangleLines(tl.x, tl.y, pieceTexture.width, pieceTexture.height, RED);
-    #endif
-  }
-  void DrawPieces(){
-    const auto& piecesTexture = texture.getAllPiecesTexture();
-    Vector2 tl;
-    Piece p;
-    for (int i = 0; i < 64; i++){
-      p = currentPosition.getPiece(i);
-      if (!isValidPiece(p)) continue;
-
-      tl = getGridPosition(i);
-
-      const PieceAttribute& p_attrib = PiecesAttributes.at(p);
-      const Texture2D& pieceTexture = piecesTexture[p_attrib.textureIndex];
-      
-      tl.x += (gridSize - pieceTexture.width)/2;
-      tl.y += (gridSize - pieceTexture.height)/2;
-
-      //DrawTextureV(pieceTexture, tl, WHITE); <- weird clipping behavior due to float size
-      DrawTextureV(pieceTexture, {std::floor(tl.x), std::floor(tl.y)}, WHITE);
-
-      #ifdef DEBUG_MODE
-        DrawRectangleLines(tl.x, tl.y, pieceTexture.width, pieceTexture.height, RED);
-      #endif
-    }
-  }
-  void DrawBoard(){
-    const auto& boardTexture = texture.getBoardTexture();
-    DrawTexture(boardTexture, this->topLeftOffset.x, this->topLeftOffset.y, WHITE);
-  }
-  void DrawPromotion(){
-    if (this->isPromptingPromotion){
-      int i = 0;
-      if (currentPosition.isWhiteToMove()){
-        DrawTextureV(texture.getPromotionTexture(), getGridPosition(this->promotionMove.second), WHITE);
-        for (Piece p: Promotion::order) DrawPiece(uncoloredToWhite(p), movePosition(this->promotionMove.second, 0, i++));
-      }
-      else {
-        DrawTextureV(texture.getPromotionTexture(), getGridPosition(movePosition(this->promotionMove.second, 0, -4)), WHITE);
-        for (Piece p: Promotion::order) DrawPiece(p, movePosition(this->promotionMove.second, 0, i--));
-      }
-    }
-  } 
-  bool promptPromotion(Move playedMove){ 
+  bool handlePromotion(Move playedMove){ 
     if (currentPosition.isPromotionMove(playedMove.first, playedMove.second)){
       this->isPromptingPromotion = true;
       this->promotionMove = playedMove;
@@ -131,59 +59,51 @@ class ChessGame{
       return true;
     }
   }
-  public:
-  void Draw(){
-    // order matters
-    DrawBoard();
-    DrawSelected();
-    DrawMoved();
-    DrawCheck();
-    DrawPieces();
-    DrawSpot();
-    DrawPromotion();
-  }
-  void update(){
-    if (interaction.populatePlayerInput()){
-      #ifdef DEBUG_MODE
-      std::cout << "---------------" << std::endl;
-      interaction.print();
-      if (interaction.HasSelectedSquare()){
-        currentPosition.print(interaction.getHighlightedPosition());
-      }
-      #endif
-    }
-    else {
-      return; // early out
-    }
-    // handle selecting option for promotion
-    if (interaction.HasSelectedSquare() && this->isPromptingPromotion){
-      Position selectedSquare = interaction.getHighlightedPosition();
+  void SelectPromotionPiece(){
+    Position selectedSquare = interaction.getHighlightedPosition();
       Promotion::choice chosen = currentPosition.getPromotion(selectedSquare, this->promotionMove.second);
-      
       if (chosen == Promotion::none){
-        // we did not play this move so let the player pick another one
         interaction.resetMove();
       }
       else {
-        // play this move
+        // select this move with this promotion
         currentPosition.update(this->promotionMove.first, this->promotionMove.second, chosen);
-        lastMove = this->promotionMove;
+        lastMove = this->promotionMove; 
       }
-      // resets
+      // resets either way, if it promotes or doesnt
       this->promotionMove = INVALID_MOVE;
       this->isPromptingPromotion = false;
+  }
+  void PlayMove(){
+    Move move = interaction.getLastMove();
+    if (currentPosition.isValidMove(move.first, move.second) && handlePromotion(move)){
+        currentPosition.update(move.first, move.second);
+        lastMove = move;
+    } 
+    else {
+        interaction.resetMove();
+    }
+  }
+  public:
+  void update(){
+    if (!interaction.populatePlayerInput()){
+      return; // early out, no given input causes no update
+    }
+    // handle selecting option for promotion
+    if (interaction.HasSelectedSquare() && this->isPromptingPromotion){
+      SelectPromotionPiece();
+    }
+    // a valid non-promoting move is played
+    else if (interaction.HasCompletedMove()){
+      PlayMove();
     }
 
-    else if (interaction.HasCompletedMove()){
-      Move move = interaction.getLastMove();
-      
-      if (currentPosition.isValidMove(move.first, move.second) && promptPromotion(move)){
-          currentPosition.update(move.first, move.second);
-          lastMove = move;
-      } 
-      else {
-          interaction.resetMove();
-      }
-    }  
+    #ifdef DEBUG_MODE
+      std::cout << "---- Interaction ----" << std::endl;
+      interaction.print();
+      //std::cout << "--- About Positon ---" << std::endl;
+      //currentPosition.print(interaction.getHighlightedPosition());
+      std::cout << "---------------------" << std::endl;
+    #endif  
   } 
 };

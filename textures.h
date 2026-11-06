@@ -19,7 +19,8 @@ class ChessTexture{
     Texture2D checkTexture;
     Texture2D spotTexture;
     Texture2D promotionTexture;
-    
+    Texture2D spotTakeTexture;
+
     float boardSize;
     float boardGridSize;
 
@@ -88,17 +89,27 @@ class ChessTexture{
         UnloadImage(whiteImg);
     }
     void _createOtherTextures(){
-        Image movedImage =     GenImageColor(this->boardGridSize, this->boardGridSize, OtherTexturesAttribute::MOVED_COLOR   );
-        Image selectedImage =  GenImageColor(this->boardGridSize, this->boardGridSize, OtherTexturesAttribute::SELECTED_COLOR);
-        Image checkImage =     GenImageColor(this->boardGridSize, this->boardGridSize, {0x0, 0x0, 0x0, 0x0}); //OtherTexturesAttribute::CHECK_COLOR   );
-        Image spotImage =      GenImageColor(this->boardGridSize, this->boardGridSize, {0x0, 0x0, 0x0, 0x0});
-        Image promotionImage = GenImageColor(this->boardGridSize, this->boardGridSize*4, OtherTexturesAttribute::PROMOTION_COLOR);
-        
+        Image movedImage =        GenImageColor(this->boardGridSize, this->boardGridSize, OtherTexturesAttribute::MOVED_COLOR   );
+        Image selectedImage =     GenImageColor(this->boardGridSize, this->boardGridSize, OtherTexturesAttribute::SELECTED_COLOR);
+        Image checkImage =        GenImageColor(this->boardGridSize, this->boardGridSize, {0x0, 0x0, 0x0, 0x0}); //OtherTexturesAttribute::CHECK_COLOR   );
+        Image spotImage =         GenImageColor(this->boardGridSize, this->boardGridSize, {0x0, 0x0, 0x0, 0x0});
+        Image spotTakeImage =     GenImageColor(this->boardGridSize, this->boardGridSize, {0x0, 0x0, 0x0, 0x0});        Image promotionImage =    GenImageColor(this->boardGridSize, this->boardGridSize*4, OtherTexturesAttribute::PROMOTION_COLOR);
+
         // draw circle spot
         ImageDrawCircle(&spotImage,
              this->boardGridSize/2, this->boardGridSize/2, 
              this->boardGridSize*SpotTextureAttribute::RAD_FRACTION/2, SpotTextureAttribute::COLOR);
-        
+    
+        ImageDrawCircleGradient(&spotTakeImage,
+            {this->boardGridSize/2, this->boardGridSize/2},
+            this->boardGridSize*SpotTextureAttribute::RAD_TAKE_OUTER/2, 
+            {0},
+            WHITE
+        );
+        ImageAlphaClear(&spotTakeImage, {0x0}, SpotTextureAttribute::RAD_TAKE_INNER);
+        ImageColorContrast(&spotTakeImage, 99);
+        ImageColorTint(&spotTakeImage, SpotTextureAttribute::COLOR);
+
         ImageDrawCircleGradient(&checkImage,
             {this->boardGridSize/2, this->boardGridSize/2},
              this->boardGridSize/2, 
@@ -110,12 +121,14 @@ class ChessTexture{
         this->checkTexture     = LoadTextureFromImage(checkImage    );  
         this->spotTexture      = LoadTextureFromImage(spotImage     );  
         this->promotionTexture = LoadTextureFromImage(promotionImage);
+        this->spotTakeTexture  = LoadTextureFromImage(spotTakeImage );
 
         UnloadImage(movedImage    );
         UnloadImage(selectedImage );
         UnloadImage(checkImage    );
         UnloadImage(spotImage     );
         UnloadImage(promotionImage);
+        UnloadImage(spotTakeImage );
     }
     public:
     ChessTexture(std::string piecesFilePath, float boardSize)
@@ -126,34 +139,37 @@ class ChessTexture{
         _createOtherTextures();
         this->isLoaded = true;
     }
-    const Texture2D& getPieceTexture(int i){
+    const Texture2D& getPieceTexture(int i) const{
         return this->pieceTextures[i];
     }
-    const Texture2D& getPieceTexture(Piece p){
+    const Texture2D& getPieceTexture(Piece p) const{
         return this->pieceTextures[PiecesAttributes.at(p).textureIndex];
     }
-    const Texture2D& getBoardTexture(){
+    const Texture2D& getBoardTexture() const{
         return this->boardTexture;
     }
-    const Texture2D& getSelectedTexture(){
+    const Texture2D& getSelectedTexture() const{
         return this->selectedTexture;
     }
-    const Texture2D& getMovedTexture(){
+    const Texture2D& getMovedTexture() const{
         return this->movedTexture;
     }
-    const Texture2D& getCheckTexture(){
+    const Texture2D& getCheckTexture() const{
         return this->checkTexture;
     }
-    const Texture2D& getSpotTexture(){
+    const Texture2D& getSpotTexture() const{
         return this->spotTexture;
     }
-    const Texture2D& getPromotionTexture(){
+    const Texture2D& getSpotTakeTexture() const{
+        return this->spotTakeTexture;
+    }
+    const Texture2D& getPromotionTexture() const{
         return this->promotionTexture;
     }
-    const std::array<Texture2D, 12>& getAllPiecesTexture(){
+    const std::array<Texture2D, 12>& getAllPiecesTexture() const{
         return this->pieceTextures;
     }
-    const float getGridSize(){
+    const float getGridSize() const{
         return this->boardGridSize;
     }
 

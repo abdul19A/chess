@@ -13,7 +13,7 @@ class ChessState{
     std::array<Piece, 64> stateArray; // a8 = 0 h1 = 63
     uint16_t numHalfMoves; // max number of FULL moves is 2 ^ 15 = 32768, parity decides who to move
     Position enpassantMove; // position behind enpassantable pawn (0-64)
-    uint8_t castlingMove; // who can castle 0000
+    uint8_t castlingMove; // who can castle 0000 
     uint8_t lastPawnMove; // 50 move rule // small counter
 
     public:
@@ -224,6 +224,14 @@ class ChessState{
     inline int getLastPawnMove() const{
         return this->lastPawnMove;
     }
+    inline int calculatePieceAdvantage() const {
+        int count = 0;
+        for (const Piece p: this->stateArray){
+            if (p == ' ') continue;
+            count += PiecesAttributes.at(p).value;
+        }
+        return count;
+    }
     protected:
     inline void clearEnpassantPosition() {
         this->enpassantMove = INVALID_POS; 
@@ -248,8 +256,8 @@ class ChessState{
         if (isWhite) castlingMove &= 0b1110;
         else castlingMove &= 0b1011;
     }
-    inline void killPiece(Position pos){
-        this->stateArray[pos] = ' ';
+    inline void killPiece(Position from){
+        this->stateArray[from] = ' ';
     }
     inline void MovePieceRaw(Position from, Position to){
         this->stateArray[to] = this->stateArray[from];

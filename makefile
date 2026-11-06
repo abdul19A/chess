@@ -4,7 +4,7 @@ CFLAGS = -O2
 CC = g++
 LIBS =-lraylib -lGL -lm -lpthread -ldl -lrt -lX11
 SRCS = main.cpp
-HDRS = game.h states.h textures.h attributes.h interactions.h position.h
+HDRS = game.h states.h textures.h attributes.h interactions.h position.h viewer.h 
 
 debug: build/debug
 release: build/release

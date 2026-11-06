@@ -1,10 +1,11 @@
+Should I seperate drawing out of game class
+- yes
+    would have to implement new class
+    allow expansion into spectating games
+- no
+    would require another implementation for spectating but much would be similiar
 
 
-so ChessStates is a very simple class, containing all the data, instantanious snapshot of data
-but ChessPosition is an evolving ChessStates class, containing AND modifying data
-
-what should chess position do?
-    store every move for every piece
-    get checks
+Ideas for future:
+    change states.h to use bitset instead of uint8_t for castling rights
     
-I want a class that has states but also has moves

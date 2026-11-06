@@ -5,25 +5,25 @@
 class ChessPosition : public ChessState{
     // generates moves given a chess state
     std::map<Position, std::set<Position>> PossibleMoves;
-    std::string playedMove;
+    std::string playedMoveString;
     Position BlackKingPosition;
     Position WhiteKingPosition;
     bool toMoveIsChecked;
-    
     public:
     ChessPosition(std::string FEN): ChessState(FEN){
         PopulateMoves();
-        filterInvalidMoves();
+        applyAllFilters();
     }
     ChessPosition(const ChessState& state ): ChessState(state){
         PopulateMoves();
-        filterInvalidMoves();
+        applyAllFilters();
     }
     ChessPosition(const ChessPosition& other) : ChessState(other){
         this->PossibleMoves = other.PossibleMoves;
         this->BlackKingPosition = other.BlackKingPosition;
         this->WhiteKingPosition = other.WhiteKingPosition;
         this->toMoveIsChecked = other.toMoveIsChecked;
+        this->playedMoveString = other.playedMoveString;
     }
     
     ChessPosition& operator=(const ChessPosition& other){
@@ -33,6 +33,7 @@ class ChessPosition : public ChessState{
         this->BlackKingPosition = other.BlackKingPosition;
         this->WhiteKingPosition = other.WhiteKingPosition;
         this->toMoveIsChecked = other.toMoveIsChecked;
+        this->playedMoveString = other.playedMoveString;
         return *this;
     }
     void PopulateMoves(){
@@ -40,13 +41,14 @@ class ChessPosition : public ChessState{
         this->BlackKingPosition = INVALID_POS;
         this->WhiteKingPosition = INVALID_POS;
         this->toMoveIsChecked = false;
+        this->playedMoveString = "";
         for (Position pos = 0; pos < 64; pos++){
             if (isValidPiece(getPiece(pos)))
                 populatePieceMoves(pos);
         }
     }
-    const std::set<Position>& getMoves(Position pos){
-        return PossibleMoves[pos];
+    const std::set<Position>& getMoves(Position pos) const{
+        return PossibleMoves.at(pos);
     }
     private:
     inline int getRelativeRow(Position from) const{
@@ -84,7 +86,6 @@ class ChessPosition : public ChessState{
             }
         }
     }
-    
     void populatePawnMoves(Position pawnPos){
         // enpassant and promotion not yet implemented
         int relRow = getRelativeRow(pawnPos);
@@ -201,7 +202,8 @@ class ChessPosition : public ChessState{
         // castling into check is automatically filtered
         // however cannot castle when inbetween position is being attacked
         for (const auto& movePair: this->PossibleMoves){
-            if (isWhitePiece(movePair.first) != color){ // cannot move this piece as it is not the correct color
+            if (isWhitePiece(movePair.first) != color){ 
+                // cannot move this piece as it is not the correct color
                 toRemovePiece.push_back(movePair.first);
                 continue;
             }
@@ -211,17 +213,29 @@ class ChessPosition : public ChessState{
                 }
             }
         }
-        for (Position p: toRemovePiece){
+        for (Position p: toRemovePiece){ // remove all selected keys
             this->PossibleMoves.erase(p);
         }
         for (const auto& movePair: toRemove){
             for (Position move: movePair.second){
                 this->PossibleMoves[movePair.first].erase(move);
             }
-            if (this->PossibleMoves[movePair.first].size() == 0){
-                this->PossibleMoves.erase(movePair.first);
-            }
         }
+    }
+    void filterEmptyMoves(){
+        std::set<Position> toRemove;
+        for (const auto& movePair: this->PossibleMoves){ 
+            if (movePair.second.size() == 0) toRemove.emplace(movePair.first);
+        }
+        for (const auto& move: toRemove){
+            this->PossibleMoves.erase(move);
+        }
+
+    }
+    void applyAllFilters(){
+        filterInvalidMoves();
+        filterInvalidCastling();
+        filterEmptyMoves();
     }
     ChessPosition getNextPosition(Position from, Position to, Promotion::choice choice) const{
         ChessPosition nextPosition(*this);
@@ -286,7 +300,45 @@ class ChessPosition : public ChessState{
         nextPosition.PopulateMoves();
         return nextPosition;
     }
+    std::string describeMove(Position from, Position to){
+        std::ostringstream oss;
+        Piece p = getUncoloredPiece(getPiece(from));
+        // pawn -> just list position 
+        int colFrom = getCol(from);
+        int colTo = getCol(to);
+        if (p == 'p'){
+            if (colFrom - colTo != 0){
+                oss << (char)('a' + colFrom) << 'x';
+            }
+        }
+        else if (p == 'k'){
+            if (colTo-colFrom == 2){
+                // queenside castle;
+                return "O-O-O";
+            }
+            else if (colTo-colFrom == -2){
+                return "O-O";
+            }
+            else {
+                oss << "K";
+            }
+        }
+        else {
+            oss << uncoloredToWhite(p); // conversion to upper
+            if (getPiece(to) != ' ') {
+                oss << "x";
+            }
+        }
+        
+        oss << getChessPosition(to);
+
+        return oss.str();
+    }
     public:
+    inline bool isMovingPiece(Position piece) const{
+        if (PossibleMoves.find(piece) == PossibleMoves.end()) return false;
+        else return true;
+    }
     bool getIsInCheck() const{
         return this->toMoveIsChecked;
     }
@@ -307,19 +359,22 @@ class ChessPosition : public ChessState{
     }
     void print(Position pos) const{
         std::cout
-        << "-----------------\n"
-        << "piece        :" << getPiece(pos & 63) << '\n'
+        << "piece        :" << "("<< getPiece(pos & 63) <<")"<<'\n'
         << "moves        :" << MovesToStr(pos) << '\n'
     //    << "isvalidpiece :" << (isValidPiece(getPiece(pos)) ? "True": "False") << '\n' 
     //    << "getrow       :" << (int)getRow(pos) << '\n'
     //    << "getcol       :" << (int)getCol(pos) << '\n' 
         << "getchesspos  :" << getChessPosition(pos) << '\n' 
-        << "blackKingPos :" << getChessPosition(this->BlackKingPosition) << '\n' 
-        << "whiteKingPos :" << getChessPosition(this->WhiteKingPosition) << '\n' 
+    //    << "blackKingPos :" << getChessPosition(this->BlackKingPosition) << '\n' 
+    //    << "whiteKingPos :" << getChessPosition(this->WhiteKingPosition) << '\n' 
     //    << "isvalidpos   :" << (isValidPosition(pos) ? "True": "False") << '\n'
         << "isCheck      :" << (getIsInCheck() ? "True": "False") << '\n'
+        << "isGameOver   :" << (isGameOver() ? "True": "False") << '\n'
         << "enpassant    :" << getChessPosition(getEnpassantPosition()) << '\n'
-        << "toMove       :" << (isWhiteToMove() ? "White": "Black") << '\n';
+        << "toMove       :" << (isWhiteToMove() ? "White": "Black") << '\n'
+        << "lastMove     :" << getLastMoveString() << '\n'
+        << "gameScore    :" << calculatePieceAdvantage() << '\n'
+        ;
     }
     bool isValidMove(Position from, Position to){
         return ((PossibleMoves.find(from)     != PossibleMoves.end()) &&
@@ -340,14 +395,26 @@ class ChessPosition : public ChessState{
         return (Promotion::choice)(dy + 1); // quicker
         // 7 -> queen, 6 -> knight, 5 -> rook, 4->bishop
     }
+    std::string getLastMoveString() const{
+        return this->playedMoveString;
+    }
     void update(Position from, Position to, Promotion::choice possiblePromotion = Promotion::none){
-        std::ostringstream moveOss;
+        
+        std::string moveStr = describeMove(from, to);
         *this = getNextPosition(from, to, possiblePromotion);
         this->toMoveIsChecked = isInCheck(isWhiteToMove());
-        filterInvalidMoves();
-        filterInvalidCastling();
+        applyAllFilters();
+        if (possiblePromotion != Promotion::none){
+            moveStr += '=';
+            moveStr += uncoloredToWhite(Promotion::order[possiblePromotion-1]);
+        }
+        if (this->toMoveIsChecked){
+            if (isGameOver()) moveStr += '#';
+            else moveStr += '+';
+        }
+        this->playedMoveString = moveStr;
     }
-    bool isGameOver(){
+    bool isGameOver() const{
         return (getLastPawnMove() >= 50 || this->PossibleMoves.size() == 0);
     }
 

@@ -15,12 +15,15 @@ namespace PieceTextureAttribute{
 namespace BoardTextureAttribute{
     const Color DARK_COLOR = {0x41, 0x79, 0x19, 0xFF};
     const Color LIGHT_COLOR = {0xF2,0xEE,0xE2,0xFF};
-    const int BRIGHTNESS = 115;
+    const int BRIGHTNESS = 155;
     const int BLUR = 5;
 }
 namespace SpotTextureAttribute{
-    const float RAD_FRACTION = 0.5;
-    const Color COLOR = {0x70, 0x70, 0x70, 0xFF};
+    const float RAD_FRACTION = 0.3f;
+    const Color COLOR = {0x30, 0x30, 0x30, 0x7F};
+    
+    const float RAD_TAKE_INNER = 0.8f;
+    const float RAD_TAKE_OUTER = 1.0f;
 }
 namespace OtherTexturesAttribute{
     const Color MOVED_COLOR     = {0xFF, 0xFF, 0x10, 0x70};
@@ -28,9 +31,11 @@ namespace OtherTexturesAttribute{
     const Color PROMOTION_COLOR = {0xEF, 0xFE, 0xEE, 0x5F};
 
     const Color CHECK_COLOR     = {0xFF, 0x10, 0x10, 0xFF}; 
-    const float CHECK_OPACITY   = 0.2f; 
+    const float CHECK_OPACITY   = 0.4f; 
 }
-
+namespace Input{
+    const double delay = 0.05;
+}
 typedef char Piece;
 typedef uint8_t Position;
 typedef std::pair<Position, Position> Move;
@@ -63,15 +68,15 @@ const std::map<Piece, PieceAttribute> PiecesAttributes{
   {'r', {-5    , 0 , 0.80f*PieceBaseScale}},
   {'b', {-3    , 1 , 0.85f*PieceBaseScale}},
   {'q', {-8    , 2 , 0.90f*PieceBaseScale}},
-  {'k', {-32768, 3 , 0.90f*PieceBaseScale}},
+  {'k', {-10000, 3 , 0.90f*PieceBaseScale}},
   {'n', {-3    , 4 , 0.85f*PieceBaseScale}},
   {'p', {-1    , 5 , 0.80f*PieceBaseScale}},
   {'R', {5     , 6 , 0.80f*PieceBaseScale}},
   {'B', {3     , 7 , 0.85f*PieceBaseScale}},
   {'Q', {8     , 8 , 0.90f*PieceBaseScale}},
-  {'K', {32767 , 9 , 0.90f*PieceBaseScale}},
+  {'K', {10000 , 9 , 0.90f*PieceBaseScale}},
   {'N', {3     , 10, 0.85f*PieceBaseScale}},
-  {'P', {1     , 11, 0.80f*PieceBaseScale}}
+  {'P', {1     , 11, 0.80f*PieceBaseScale}},
 };
 
 inline bool        isValidPositionString   (std::string s){
