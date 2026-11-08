@@ -20,6 +20,7 @@ class ChessTexture{
     Texture2D spotTexture;
     Texture2D promotionTexture;
     Texture2D spotTakeTexture;
+    Texture2D gameOverTexture;
 
     float boardSize;
     float boardGridSize;
@@ -89,12 +90,13 @@ class ChessTexture{
         UnloadImage(whiteImg);
     }
     void _createOtherTextures(){
-        Image movedImage =        GenImageColor(this->boardGridSize, this->boardGridSize, OtherTexturesAttribute::MOVED_COLOR   );
-        Image selectedImage =     GenImageColor(this->boardGridSize, this->boardGridSize, OtherTexturesAttribute::SELECTED_COLOR);
-        Image checkImage =        GenImageColor(this->boardGridSize, this->boardGridSize, {0x0, 0x0, 0x0, 0x0}); //OtherTexturesAttribute::CHECK_COLOR   );
-        Image spotImage =         GenImageColor(this->boardGridSize, this->boardGridSize, {0x0, 0x0, 0x0, 0x0});
-        Image spotTakeImage =     GenImageColor(this->boardGridSize, this->boardGridSize, {0x0, 0x0, 0x0, 0x0});        Image promotionImage =    GenImageColor(this->boardGridSize, this->boardGridSize*4, OtherTexturesAttribute::PROMOTION_COLOR);
-
+        Image movedImage =     GenImageColor(this->boardGridSize, this->boardGridSize, OtherTexturesAttribute::MOVED_COLOR   );
+        Image selectedImage =  GenImageColor(this->boardGridSize, this->boardGridSize, OtherTexturesAttribute::SELECTED_COLOR);
+        Image checkImage =     GenImageColor(this->boardGridSize, this->boardGridSize, {0x0, 0x0, 0x0, 0x0});
+        Image spotImage =      GenImageColor(this->boardGridSize, this->boardGridSize, {0x0, 0x0, 0x0, 0x0});
+        Image spotTakeImage =  GenImageColor(this->boardGridSize, this->boardGridSize, {0x0, 0x0, 0x0, 0x0});
+        Image promotionImage = GenImageColor(this->boardGridSize, this->boardGridSize*4, OtherTexturesAttribute::PROMOTION_COLOR);
+        Image gameOverImage =  GenImageColor(this->boardSize,     this->boardSize,       OtherTexturesAttribute::GAME_OVER_COLOR);
         // draw circle spot
         ImageDrawCircle(&spotImage,
              this->boardGridSize/2, this->boardGridSize/2, 
@@ -122,6 +124,7 @@ class ChessTexture{
         this->spotTexture      = LoadTextureFromImage(spotImage     );  
         this->promotionTexture = LoadTextureFromImage(promotionImage);
         this->spotTakeTexture  = LoadTextureFromImage(spotTakeImage );
+        this->gameOverTexture  = LoadTextureFromImage(gameOverImage );
 
         UnloadImage(movedImage    );
         UnloadImage(selectedImage );
@@ -129,6 +132,7 @@ class ChessTexture{
         UnloadImage(spotImage     );
         UnloadImage(promotionImage);
         UnloadImage(spotTakeImage );
+        UnloadImage(gameOverImage );
     }
     public:
     ChessTexture(std::string piecesFilePath, float boardSize)
@@ -165,6 +169,9 @@ class ChessTexture{
     }
     const Texture2D& getPromotionTexture() const{
         return this->promotionTexture;
+    }
+    const Texture2D& getGameOverTexture() const{
+        return this->gameOverTexture;
     }
     const std::array<Texture2D, 12>& getAllPiecesTexture() const{
         return this->pieceTextures;

@@ -264,10 +264,10 @@ class ChessPosition : public ChessState{
             else if (relRowFrom == 6 && choice != Promotion::none){ // promotion move, also let the filter skip over this
                 nextPosition.PromotePiece(from, to, choice);
             }
-            nextPosition.resetLastPawnMove();
+            nextPosition.resetFiftyMoveRule();
         }
         else{
-            nextPosition.incrementLastPawnMove();
+            nextPosition.incrementFiftyMoveRule();
         }
 
         if (pieceType == 'k'){ // any king move results in castling being disabled
@@ -415,7 +415,7 @@ class ChessPosition : public ChessState{
         this->playedMoveString = moveStr;
     }
     bool isGameOver() const{
-        return (getLastPawnMove() >= 50 || this->PossibleMoves.size() == 0);
+        return (getFiftyMoveRuleCounter() >= 50 || this->PossibleMoves.size() == 0);
     }
 
 };

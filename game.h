@@ -102,7 +102,7 @@ class ChessGame{
       std::cout << "---- Interaction ----" << std::endl;
       interaction.print();
       //std::cout << "--- About Positon ---" << std::endl;
-      //currentPosition.print(interaction.getHighlightedPosition());
+      currentPosition.print(interaction.getHighlightedPosition());
       std::cout << "---------------------" << std::endl;
     #endif  
   } 

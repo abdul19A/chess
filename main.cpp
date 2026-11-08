@@ -14,14 +14,14 @@ std::string PROMOTION_TEST = "rnbqkbnr/pPpppppp/8/8/8/8/PPPPPPpP/RNBQKBNR w KQkq
 
 int main(int argc, char** argv)
 {  
-    const int sz = 1000;
+    const int sz = 300;
     const int screenWidth = sz;
     const int screenHeight = sz;
     SetTraceLogLevel(LOG_WARNING); 
     InitWindow(screenWidth, screenHeight, "Chess");
     SetTargetFPS(60);
 
-    ChessGame game({0, 0}, sz, CASTLING_TEST);
+    ChessGame game({0, 0}, sz);
     ChessViewer view(game);
     std::cout << __FILE__ << std::endl;
  

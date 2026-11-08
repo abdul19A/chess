@@ -8,4 +8,4 @@ Should I seperate drawing out of game class
 
 Ideas for future:
     change states.h to use bitset instead of uint8_t for castling rights
-    
+    change 50 move rule to include takes

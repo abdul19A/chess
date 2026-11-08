@@ -146,16 +146,16 @@ class ChessPlayerDragMove : public ChessPlayerInteraction{
                 }
                 else if (index == this->selectedFrom){ // pressed on same position
                     this->isDragging = false; // keep selecting just now we are hovering
+                    return true;
                 }
                 else { // is valid drag from, play this move
                     this->selectedTo = index;
                     this->isDragging = false;
                     this->hasSelectedSquare = false;
                     this->hasCompletedMove = true;
-                    
+                    resetDelay();
+                    return true;
                 }
-                resetDelay();
-                return true;
             }
             else  { // just hovering around, mouse up
                 return false;

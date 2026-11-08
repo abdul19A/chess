@@ -29,7 +29,7 @@ namespace OtherTexturesAttribute{
     const Color MOVED_COLOR     = {0xFF, 0xFF, 0x10, 0x70};
     const Color SELECTED_COLOR  = {0x10, 0xFF, 0xFF, 0x60};
     const Color PROMOTION_COLOR = {0xEF, 0xFE, 0xEE, 0x5F};
-
+    const Color GAME_OVER_COLOR = {0x20, 0x20, 0x20, 0x50};
     const Color CHECK_COLOR     = {0xFF, 0x10, 0x10, 0xFF}; 
     const float CHECK_OPACITY   = 0.4f; 
 }

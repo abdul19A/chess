@@ -136,6 +136,11 @@ class ChessViewer {
       }
     }
   } 
+  void DrawGameOver(){
+    if (game.currentPosition.isGameOver()){
+      DrawTextureV(game.texture.getGameOverTexture(), game.topLeftOffset, WHITE);
+    }
+  }
   public:
   ChessViewer(const ChessGame& game) : game(game) {}
   void Draw(){
@@ -148,6 +153,7 @@ class ChessViewer {
     DrawPieceWithDraggingAnimation();
     DrawSpot();
     DrawPromotion();
+    DrawGameOver();
   }
 
 };
