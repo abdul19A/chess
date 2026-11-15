@@ -3,3 +3,6 @@ build/release
 build/testing
 build/
 *.o
+debugdata/dbgdata.txt
+debugdata/logs.txt
+debugdata/

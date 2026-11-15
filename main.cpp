@@ -1,6 +1,7 @@
 #include <raylib.h>
 #include "game.h"
 #include "viewer.h"
+#include "utils/filepathreader.h"
 
 //std::string ENPASSANT_TEST = "rnbq1bn1/1pp1p2r/4k1Pp/3pPp2/pP1K4/5N2/P1PP1PP1/RNBQ1B1R b - b3 0 10";
 std::string CASTLING_TEST = "rnbqk2r/p1pp1pp1/1pNn4/2b4p/3Pp3/1QP2N2/PP2B2P/R1B1K2R w KQq - 0 19";
@@ -14,16 +15,28 @@ std::string PROMOTION_TEST = "rnbqkbnr/pPpppppp/8/8/8/8/PPPPPPpP/RNBQKBNR w KQkq
 
 int main(int argc, char** argv)
 {  
-    const int sz = 300;
-    const int screenWidth = sz;
-    const int screenHeight = sz;
-    SetTraceLogLevel(LOG_WARNING); 
+    #ifdef DEBUG_MODE
+        std::cout << "CURRENT FILE PATH: " << argv[0] << std::endl;
+    #endif
+
+    int sz = 300;
+    if (argc > 1) 
+        sz = std::stoi(argv[1]);
+    const int screenWidth = sz + 20;
+    const int screenHeight = sz + 20;
+
+    std::string parent_dir = getGameParentDirectory(std::string(argv[0]));
+
+    #ifndef DEBUG_MODE
+        SetTraceLogLevel(LOG_WARNING); 
+    #endif
+    
     InitWindow(screenWidth, screenHeight, "Chess");
     SetTargetFPS(60);
 
-    ChessGame game({0, 0}, sz);
+    ChessGame game({10, 10}, sz, PROMOTION_TEST, parent_dir+DEFAULT_PIECES_PNG);
     ChessViewer view(game);
-    std::cout << __FILE__ << std::endl;
+    
  
     #ifdef DEBUG_MODE
         std::cout << "RUNNING: DEBUG MODE" << std::endl;

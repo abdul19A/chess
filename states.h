@@ -1,21 +1,21 @@
 #pragma once
-#include <set>
 #include <sstream>
-#include <bitset>
 #include <iostream>
 #include <array>
+
+#include "utils/tiny_bitset.h"
 #include "attributes.h"
 
 
-class ChessState{
+class ChessState{ 
     // class for storing chess states
     private:
     std::array<Piece, 64> stateArray; // a8 = 0 h1 = 63
     uint16_t halfMoveCounter; // max number of FULL moves is 2 ^ 15 = 32768, parity decides who to move
     Position enpassantMove; // position behind enpassantable pawn (0-64)
-    uint8_t castlingMove; // who can castle 0000 
+    tiny_bitset castlingMove; // who can castle 0000 
     uint8_t fiftyMoveRuleCounter; // 50 move rule // small counter
-
+ 
     public:
     void populateWithFEN(std::string FEN){
         // inputs a valid FEN string
@@ -71,14 +71,14 @@ class ChessState{
             throw std::runtime_error("Invalid character in enpassant string");
         
         // fill castling rights 
-        this->castlingMove = 0;
+        this->castlingMove.reset();
         if (castlingMoveString != "-"){
             for (const char c: castlingMoveString){
                 switch (c){
-                    case 'K': castlingMove |= 0b0001; break;
-                    case 'Q': castlingMove |= 0b0010; break;
-                    case 'k': castlingMove |= 0b0100; break;
-                    case 'q': castlingMove |= 0b1000; break;
+                    case 'K': castlingMove.flip(0); break;
+                    case 'Q': castlingMove.flip(1); break;
+                    case 'k': castlingMove.flip(2); break;
+                    case 'q': castlingMove.flip(3); break;
                     default: throw std::runtime_error("Invalid character in castling string");
                 }
             }
@@ -125,11 +125,11 @@ class ChessState{
         
         // castling
         oss << " ";
-        if (castlingMove){
-            if ((castlingMove & 0b0001) == 0b0001) oss << "K";
-            if ((castlingMove & 0b0010) == 0b0010) oss << "Q";
-            if ((castlingMove & 0b0100) == 0b0100) oss << "k";
-            if ((castlingMove & 0b1000) == 0b1000) oss << "q";
+        if (castlingMove.any()){
+            if (castlingMove.at(0)) oss << "K";
+            if (castlingMove.at(1)) oss << "Q";
+            if (castlingMove.at(2)) oss << "k";
+            if (castlingMove.at(3)) oss << "q";
         }
         else{
             oss << "-";
@@ -152,7 +152,7 @@ class ChessState{
 
         return oss.str();
     }
-    ChessState(std::string FEN){
+    ChessState(std::string FEN=DEFAULT_GAME_FEN){
         populateWithFEN(FEN);
     };
     ChessState(const ChessState& other){
@@ -187,7 +187,7 @@ class ChessState{
         //printRawBoard();
         std::cout 
         << "enpassantMove: " << getChessPosition(enpassantMove) << '\n'// position behind enpassantable pawn (0-64)
-        << " castlingMove: " << std::bitset<4>{castlingMove} << '\n' // who can castle 0000
+        << " castlingMove: " << castlingMove << '\n' // who can castle 0000
         << "fiftyMoveRuleCounter : " << (int)fiftyMoveRuleCounter << '\n'// 50 move rule
         << "halfMoveCounter : " << (int)halfMoveCounter << '\n' // max number of FULL moves is 2 ^ 15 = 32768, parity is who is to move
         << std::endl;
@@ -211,12 +211,12 @@ class ChessState{
         return (isWhiteToMove() && isWhitePiece(indexPosition)) || (!isWhiteToMove() && isBlackPiece(indexPosition));
     }
     inline bool canCastleQueenside(bool isWhite) const{
-        if (isWhite) return castlingMove & 0b0010;
-        else return castlingMove & 0b1000;
+        if (isWhite) return castlingMove.at(1);
+        else return castlingMove.at(3);
     }
     inline bool canCastleKingside(bool isWhite) const{
-        if (isWhite) return castlingMove & 0b0001;
-        else return castlingMove & 0b0100;
+        if (isWhite) return castlingMove.at(0);
+        else return castlingMove.at(2);
     }
     inline Position getEnpassantPosition() const {
         return this->enpassantMove; 
@@ -249,12 +249,12 @@ class ChessState{
         this->fiftyMoveRuleCounter = 0;
     }
     inline void disableQueensideCastle(bool isWhite){
-        if (isWhite) castlingMove &= 0b1101;
-        else castlingMove &= 0b0111;
+        if (isWhite) castlingMove.reset(1);
+        else castlingMove.reset(3);
     }
     inline void disableKingsideCastle(bool isWhite){
-        if (isWhite) castlingMove &= 0b1110;
-        else castlingMove &= 0b1011;
+        if (isWhite) castlingMove.reset(0);
+        else castlingMove.reset(2);
     }
     inline void killPiece(Position from){
         this->stateArray[from] = ' ';

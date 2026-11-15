@@ -1,11 +1,18 @@
-Should I seperate drawing out of game class
-- yes
-    would have to implement new class
-    allow expansion into spectating games
-- no
-    would require another implementation for spectating but much would be similiar
-
-
 Ideas for future:
-    change states.h to use bitset instead of uint8_t for castling rights
-    change 50 move rule to include takes
+ x  change states.h to use bitset instead of uint8_t for castling rights
+ x  change 50 move rule to include takes
+ x  update the order so the dragged piece can appear over everything
+    add three-fold repetition
+    fix the texture for highlighting (off by one pixel)
+ x  fix the selecting after click (test promotion)
+    add file system
+    add chess position disambiguity (two rooks can take a piece, clarify which rook)
+        - notes: 
+        - pawns and kings CANNOT be ambiguos
+
+fixes:
+    fixed bug that does not disable castling if a rook is taken
+    reduced chessState size back down to 70 bytes
+
+Goals:
+    Add bot

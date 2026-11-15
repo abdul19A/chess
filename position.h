@@ -8,6 +8,7 @@ class ChessPosition : public ChessState{
     std::string playedMoveString;
     Position BlackKingPosition;
     Position WhiteKingPosition;
+
     bool toMoveIsChecked;
     public:
     ChessPosition(std::string FEN): ChessState(FEN){
@@ -52,6 +53,7 @@ class ChessPosition : public ChessState{
     }
     private:
     inline int getRelativeRow(Position from) const{
+        // returns the row relative to the piece depending on the color
         if (isWhitePiece(from)){
             return 7 - getRow(from);
         }
@@ -138,10 +140,13 @@ class ChessPosition : public ChessState{
             }
         }
         bool isWhite = isWhitePiece(kingPos);
-        if (canCastleKingside(isWhite) && isEmptySpot(movePosition(kingPos, 1, 0))){
+        if (canCastleKingside(isWhite) 
+         && isEmptySpot(movePosition(kingPos, 1, 0))){
             addIfEmpty(kingPos, movePosition(kingPos, 2, 0));
         }
-        else if (canCastleQueenside(isWhite) && isEmptySpot(movePosition(kingPos, -1, 0)) && isEmptySpot(movePosition(kingPos, -3, 0))){
+        else if (canCastleQueenside(isWhite)
+              && isEmptySpot(movePosition(kingPos, -1, 0))
+              && isEmptySpot(movePosition(kingPos, -3, 0))){
             addIfEmpty(kingPos, movePosition(kingPos, -2, 0));
         }
         if (isWhite) this->WhiteKingPosition = kingPos;
@@ -237,22 +242,24 @@ class ChessPosition : public ChessState{
         filterInvalidCastling();
         filterEmptyMoves();
     }
+    
     ChessPosition getNextPosition(Position from, Position to, Promotion::choice choice) const{
         ChessPosition nextPosition(*this);
-
         Piece pieceFrom = getPiece(from);
+        Piece pieceTo = getPiece(to);
         Piece pieceType = getUncoloredPiece(pieceFrom);
         Position rowFrom = getRow(from);
         Position colFrom = getCol(from);
         Position rowTo = getRow(to);
         Position colTo = getCol(to);
         Position relRowFrom = getRelativeRow(from);
+        Position relRowTo = getRelativeRow(to);
 
         bool pieceIsWhite = isWhiteColor(pieceFrom);
-        const std::set<Position>& validMoves = PossibleMoves.at(from);
-
         bool addNewEnpassantPosition = false;
         int dy = getRelativeDy(from);
+        bool playedPawnMove = false;
+
         // start playing move
         if (pieceType == 'p'){
             if (to == getEnpassantPosition()){ // take enpassant
@@ -264,10 +271,8 @@ class ChessPosition : public ChessState{
             else if (relRowFrom == 6 && choice != Promotion::none){ // promotion move, also let the filter skip over this
                 nextPosition.PromotePiece(from, to, choice);
             }
-            nextPosition.resetFiftyMoveRule();
-        }
-        else{
-            nextPosition.incrementFiftyMoveRule();
+            playedPawnMove = true;
+            
         }
 
         if (pieceType == 'k'){ // any king move results in castling being disabled
@@ -290,12 +295,42 @@ class ChessPosition : public ChessState{
                 nextPosition.disableQueensideCastle(pieceIsWhite);
             }
         }
-        nextPosition.clearEnpassantPosition();// reset after each move as you can only enpassant as soon as you get the opportunity
+        if (pieceTo != ' '){
+            // taking a piece
 
+            // taking a rook results in disabling castling
+            if (getUncoloredPiece(pieceTo) == 'r' 
+             && nextPosition.canCastleKingside(!pieceIsWhite)
+             && relRowTo == 0 && colTo == 7){
+            nextPosition.disableKingsideCastle(!pieceIsWhite);
+            }
+            else if (getUncoloredPiece(pieceTo) == 'r' 
+             && nextPosition.canCastleQueenside(!pieceIsWhite)
+             && relRowTo == 0 && colTo == 0){
+            nextPosition.disableQueensideCastle(!pieceIsWhite);
+            }
+            
+        }
+        // reset after each move as you can only enpassant as soon as you get the opportunity
+        nextPosition.clearEnpassantPosition();
+
+        // update enpassant possition
         if (addNewEnpassantPosition)
             nextPosition.setEnpassantPosition(movePosition(from, 0, dy));
-        if (choice == Promotion::none) // we already moved the promoted pawn
+
+        // 50 move rule
+        if (nextPosition.getPiece(to) != ' ' || playedPawnMove){
+            nextPosition.resetFiftyMoveRule();
+        }
+        else {
+            nextPosition.incrementFiftyMoveRule();
+        }
+
+         // we already moved the promoted pawn, but if this is not a promotion, make sure to move it 
+        if (choice == Promotion::none)
             nextPosition.MovePieceRaw(from, to);
+        
+        // update the next position
         nextPosition.incrementHalfMove();
         nextPosition.PopulateMoves();
         return nextPosition;
@@ -305,10 +340,12 @@ class ChessPosition : public ChessState{
         Piece p = getUncoloredPiece(getPiece(from));
         // pawn -> just list position 
         int colFrom = getCol(from);
+        int rowFrom = getRow(from);
         int colTo = getCol(to);
+
         if (p == 'p'){
             if (colFrom - colTo != 0){
-                oss << (char)('a' + colFrom) << 'x';
+                oss << getFile(colFrom) << 'x';
             }
         }
         else if (p == 'k'){
@@ -325,6 +362,37 @@ class ChessPosition : public ChessState{
         }
         else {
             oss << uncoloredToWhite(p); // conversion to upper
+            // add disambiguity here (kings and pawns cannot be ambiguos)
+            bool isAmbiguosRank = false;
+            bool isAmbiguosFile = false;
+            bool isAmbiguosMove = false;
+
+            for (const auto& otherMoves: this->PossibleMoves){
+                if (getPiece(otherMoves.first) == p  // same piece
+                    && otherMoves.second.find(to) != otherMoves.second.end()) // same ending move
+                    {
+                    // this move is ambiguos!
+                    isAmbiguosMove = true;
+                    if (getRow(otherMoves.first) == rowFrom){ // ambiguos rank
+                        isAmbiguosRank= true;
+                    }
+                    else if (getCol(otherMoves.first) == colFrom){ // ambiguos file
+                        isAmbiguosFile = true;
+                    }
+
+                }
+            }
+            if (isAmbiguosMove){
+                if (!isAmbiguosFile) // if the file is not ambiguos display it
+                    oss << getFile(colFrom);
+                else if (!isAmbiguosRank) // the file is ambiguos but not the rank
+                    oss << getRank(rowFrom);
+                else // both the file and rank are ambiguos
+                    oss << getFile(colFrom) << getCol(colFrom);   
+            }
+
+
+            //
             if (getPiece(to) != ' ') {
                 oss << "x";
             }
@@ -334,8 +402,21 @@ class ChessPosition : public ChessState{
 
         return oss.str();
     }
+    std::string describeMoveEffects(Position from, Position to, Promotion::choice choice){
+        std::string effectStr;
+        if (choice != Promotion::none){
+            effectStr += '=';
+            effectStr += uncoloredToWhite(Promotion::order[choice-1]);
+        }
+        if (this->toMoveIsChecked){
+            if (isGameOver()) effectStr += '#';
+            else effectStr += '+';
+        }
+        return effectStr;
+    }
+    
     public:
-    inline bool isMovingPiece(Position piece) const{
+    bool isMovingPiece(Position piece) const{
         if (PossibleMoves.find(piece) == PossibleMoves.end()) return false;
         else return true;
     }
@@ -359,7 +440,7 @@ class ChessPosition : public ChessState{
     }
     void print(Position pos) const{
         std::cout
-        << "piece        :" << "("<< getPiece(pos & 63) <<")"<<'\n'
+        << "piece        :" << "("<< (isValidPosition(pos)? getPiece(pos):'?') <<")"<<'\n'
         << "moves        :" << MovesToStr(pos) << '\n'
     //    << "isvalidpiece :" << (isValidPiece(getPiece(pos)) ? "True": "False") << '\n' 
     //    << "getrow       :" << (int)getRow(pos) << '\n'
@@ -374,14 +455,15 @@ class ChessPosition : public ChessState{
         << "toMove       :" << (isWhiteToMove() ? "White": "Black") << '\n'
         << "lastMove     :" << getLastMoveString() << '\n'
         << "gameScore    :" << calculatePieceAdvantage() << '\n'
+        << "castling     : "<< (canCastleQueenside(isWhiteToMove())?'Q':'x') << ", " << (canCastleKingside(isWhiteToMove())?'K':'X') << '\n'
         ;
     }
-    bool isValidMove(Position from, Position to){
+    bool isValidMove(Position from, Position to) const{
         return ((PossibleMoves.find(from)     != PossibleMoves.end()) &&
-                (PossibleMoves[from].find(to) != PossibleMoves[from].end()));
+                (PossibleMoves.at(from).find(to) != PossibleMoves.at(from).end()));
     }
-    inline bool isPromotionMove(Position from, Position to){
-        return getUncoloredPiece(getPiece(from)) == 'p' && getRelativeRow(from) == 6;
+    bool isPromotingPiece(Position pos) const{
+        return getUncoloredPiece(getPiece(pos)) == 'p' && getRelativeRow(pos) == 6;
     }
     Promotion::choice getPromotion(Position selectedSquare, Position to){
         if (getCol(selectedSquare) != getCol(to)) return Promotion::none;
@@ -398,24 +480,16 @@ class ChessPosition : public ChessState{
     std::string getLastMoveString() const{
         return this->playedMoveString;
     }
-    void update(Position from, Position to, Promotion::choice possiblePromotion = Promotion::none){
-        
-        std::string moveStr = describeMove(from, to);
-        *this = getNextPosition(from, to, possiblePromotion);
-        this->toMoveIsChecked = isInCheck(isWhiteToMove());
-        applyAllFilters();
-        if (possiblePromotion != Promotion::none){
-            moveStr += '=';
-            moveStr += uncoloredToWhite(Promotion::order[possiblePromotion-1]);
-        }
-        if (this->toMoveIsChecked){
-            if (isGameOver()) moveStr += '#';
-            else moveStr += '+';
-        }
-        this->playedMoveString = moveStr;
-    }
     bool isGameOver() const{
         return (getFiftyMoveRuleCounter() >= 50 || this->PossibleMoves.size() == 0);
     }
+    void update(Position from, Position to, Promotion::choice possiblePromotion = Promotion::none){
 
+        std::string moveStr = describeMove(from, to);  
+        *this = getNextPosition(from, to, possiblePromotion);
+        this->toMoveIsChecked = isInCheck(isWhiteToMove());
+        applyAllFilters();
+        std::string effectsStr = describeMoveEffects(from, to, possiblePromotion);
+        this->playedMoveString = moveStr + effectsStr;
+    }
 };

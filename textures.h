@@ -8,6 +8,30 @@
 #include <raylib.h>
 
 #include "attributes.h"
+namespace PieceTextureAttribute{
+    const float ALPHA_MIN = 0.4f;
+}
+namespace BoardTextureAttribute{
+    const Color DARK_COLOR = {0x41, 0x79, 0x19, 0xFF};
+    const Color LIGHT_COLOR = {0xF2,0xEE,0xE2,0xFF};
+    const int BRIGHTNESS = 155;
+    const int BLUR = 5;
+}
+namespace SpotTextureAttribute{
+    const float RAD_FRACTION = 0.3f;
+    const Color COLOR = {0x30, 0x30, 0x30, 0x7F};
+    
+    const float RAD_TAKE_INNER = 0.8f;
+    const float RAD_TAKE_OUTER = 1.0f;
+}
+namespace OtherTexturesAttribute{
+    const Color MOVED_COLOR     = {0xFF, 0xFF, 0x10, 0x70};
+    const Color SELECTED_COLOR  = {0x10, 0xFF, 0xFF, 0x60};
+    const Color PROMOTION_COLOR = {0xEF, 0xFE, 0xEE, 0x5F};
+    const Color GAME_OVER_COLOR = {0x20, 0x20, 0x20, 0x50};
+    const Color CHECK_COLOR     = {0xFF, 0x10, 0x10, 0xFF}; 
+    const float CHECK_OPACITY   = 0.4f; 
+}
 
 class ChessTexture{
     std::string piecesFilePath;
@@ -38,6 +62,9 @@ class ChessTexture{
 
     void _readPiecesImage(){
         // column ->[R, B, Q, K, N, P] row -> [black, white]
+        #ifdef DEBUG_MODE
+            std::cout << "SEARCHING PIECES IMAGE AT: " << piecesFilePath << std::endl;
+        #endif
         Image chesspiecesImg = LoadImage(piecesFilePath.c_str());
         if (!IsImageValid(chesspiecesImg)) throw std::runtime_error("Invalid Pieces Image: " + piecesFilePath);
         float dx = chesspiecesImg.width/6.0f; // num pieces
@@ -74,7 +101,7 @@ class ChessTexture{
         
         _resizeImage(&chessboardImg, boardSize);
         _resizeImage(&whiteImg, boardSize); 
-        
+
         float ds = this->boardGridSize;
         for (int i = 0; i < 8; i++){
             for (int j = 0; j < 8; j++){

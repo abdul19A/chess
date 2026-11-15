@@ -1,11 +1,8 @@
 #pragma once
 #include "textures.h"
 #include "states.h"
-#include "interactions.h"
+#include "player.h"
 #include "position.h"
-
-std::string DEFAULT_GAME_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-std::string DEFAULT_PIECES_PNG = "resources/chesspieces.png";
 
 class ChessGame{
   friend class ChessViewer;
@@ -25,9 +22,11 @@ class ChessGame{
   Move promotionMove;
 
   public:
-  ChessGame(Vector2 offset, float boardScale, std::string FEN = DEFAULT_GAME_FEN)
+  ChessGame(Vector2 offset, float boardScale, 
+          std::string FEN = DEFAULT_GAME_FEN,
+          std::string piecesPNG=DEFAULT_PIECES_PNG)
    : topLeftOffset(offset),
-     texture(DEFAULT_PIECES_PNG, boardScale),
+     texture(piecesPNG, boardScale),
      currentPosition(FEN),
      interaction(offset, boardScale),
      gridSize(texture.getGridSize()),
@@ -50,7 +49,7 @@ class ChessGame{
   }
 
   bool handlePromotion(Move playedMove){ 
-    if (currentPosition.isPromotionMove(playedMove.first, playedMove.second)){
+    if (currentPosition.isPromotingPiece(playedMove.first)){
       this->isPromptingPromotion = true;
       this->promotionMove = playedMove;
       return false;

@@ -104,15 +104,16 @@ class ChessViewer {
         DrawRectangleLines(tl.x, tl.y, pieceTexture.width, pieceTexture.height, RED);
       #endif
     }
-
+    
+  }
+  void DrawDraggedPiece(){
     if (game.interaction.IsDragging()){
       Position pos = game.interaction.getHighlightedPosition();
       if (!isValidPosition(pos)) return;
       Piece p = game.currentPosition.getPiece(pos);
       if (p == ' ') return; 
-      const PieceAttribute& p_attrib = PiecesAttributes.at(p);
-      const Texture2D& pieceTexture = piecesTexture[p_attrib.textureIndex];
-      tl = game.interaction.getMouse();
+      const Texture2D& pieceTexture = game.texture.getPieceTexture(p);
+      Vector2 tl = game.interaction.getMouse();
       tl.x -= game.gridSize/2;
       tl.y -= game.gridSize/2;
       DrawTextureV(pieceTexture, {std::floor(tl.x), std::floor(tl.y)}, WHITE);
@@ -152,6 +153,7 @@ class ChessViewer {
     //DrawPieces();
     DrawPieceWithDraggingAnimation();
     DrawSpot();
+    DrawDraggedPiece();
     DrawPromotion();
     DrawGameOver();
   }

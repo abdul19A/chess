@@ -9,41 +9,18 @@
 #include <vector>
 #include <cmath>
 
-namespace PieceTextureAttribute{
-    const float ALPHA_MIN = 0.4f;
-}
-namespace BoardTextureAttribute{
-    const Color DARK_COLOR = {0x41, 0x79, 0x19, 0xFF};
-    const Color LIGHT_COLOR = {0xF2,0xEE,0xE2,0xFF};
-    const int BRIGHTNESS = 155;
-    const int BLUR = 5;
-}
-namespace SpotTextureAttribute{
-    const float RAD_FRACTION = 0.3f;
-    const Color COLOR = {0x30, 0x30, 0x30, 0x7F};
-    
-    const float RAD_TAKE_INNER = 0.8f;
-    const float RAD_TAKE_OUTER = 1.0f;
-}
-namespace OtherTexturesAttribute{
-    const Color MOVED_COLOR     = {0xFF, 0xFF, 0x10, 0x70};
-    const Color SELECTED_COLOR  = {0x10, 0xFF, 0xFF, 0x60};
-    const Color PROMOTION_COLOR = {0xEF, 0xFE, 0xEE, 0x5F};
-    const Color GAME_OVER_COLOR = {0x20, 0x20, 0x20, 0x50};
-    const Color CHECK_COLOR     = {0xFF, 0x10, 0x10, 0xFF}; 
-    const float CHECK_OPACITY   = 0.4f; 
-}
 namespace Input{
-    const double delay = 0.05;
+    const double delay = 0.225;
 }
 typedef char Piece;
 typedef uint8_t Position;
 typedef std::pair<Position, Position> Move;
 typedef std::pair<Position, std::set<Position>> Moves; 
 
-const int UPPERCASE_CONSTANT = 'A' - 'a';
 const Position INVALID_POS = 0xFF;
 const Move INVALID_MOVE = Move(INVALID_POS, INVALID_POS);
+std::string DEFAULT_GAME_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+std::string DEFAULT_PIECES_PNG = "resources/chesspieces.png";
 
 namespace Promotion{
     enum choice{
@@ -92,13 +69,7 @@ inline Position    getIndexPosition        (std::string s){
     // converts chess notation a8-h1 to a number 0-63
     return ((s[0]-'a')) + ((7-(s[1]-'1'))*8);
 }
-inline std::string getChessPosition        (Position p){
-    std::string s = "??"; 
-    if (p >= 64) return s;
-    s[0] = 'a' + (p % 8);
-    s[1] = '1' + (7-(p / 8));
-    return s;
-}
+
 inline Position    movePosition            (Position from, int dx, int dy) {
     int x = dx + (from % 8);
     if (x >= 8 || x < 0) return INVALID_POS;
@@ -122,6 +93,19 @@ inline Position    getRow                  (Position p){
 inline Position    getCol                  (Position p){
     return p % 8; 
 }
+inline char        getFile                 (Position col){
+    return 'a' + col;
+}
+inline char        getRank                 (Position row){
+    return '1' +(7-row);
+}
+inline std::string getChessPosition        (Position p){
+    std::string s = "??"; 
+    if (p >= 64) return s;
+    s[0] = getFile(getCol(p));
+    s[1] = getRank(getRow(p));
+    return s;
+}
 inline bool        isOppositeColor         (Piece left, Piece right){
     return ((left < 'a') ^ (right < 'a')) && left != ' ' && right != ' '; // both lower = false both upper = false
 }
@@ -135,7 +119,7 @@ inline bool        isBlackColor            (Piece p){
     return 'a' < p && 'z' > p;
 }
 inline Piece       uncoloredToWhite        (Piece p){
-    return p + UPPERCASE_CONSTANT;
+    return p + ('A' - 'a');
 }
 inline Piece       getPieceFromTextureIndex(int index){
     return PieceTextureOrder[index];
