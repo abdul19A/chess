@@ -1,5 +1,6 @@
 #include <raylib.h>
-#include "game.h"
+#include <fstream>
+#include "gameplay.h"
 #include "viewer.h"
 #include "utils/filepathreader.h"
 
@@ -30,12 +31,12 @@ int main(int argc, char** argv)
     #ifndef DEBUG_MODE
         SetTraceLogLevel(LOG_WARNING); 
     #endif
-    
+
     InitWindow(screenWidth, screenHeight, "Chess");
     SetTargetFPS(60);
 
-    ChessGame game({10, 10}, sz, PROMOTION_TEST, parent_dir+DEFAULT_PIECES_PNG);
-    ChessViewer view(game);
+    ChessGamePlay game({10, 10}, sz, ENPASSANT_CHECKMATE, parent_dir+DEFAULT_PIECES_PNG);
+    ChessPlayViewer view(game);
     
  
     #ifdef DEBUG_MODE
@@ -55,5 +56,10 @@ int main(int argc, char** argv)
         std::cout << "size of ChessGame object: " << sizeof(game) << std::endl;
     #endif
     CloseWindow();
+
+    std::ofstream pgnLogFile(DEFAULT_PGN_LOG_FOLDER+"log.txt");
+    pgnLogFile << game.getPGN();
+    pgnLogFile.close();
+    
     return 0;
 }

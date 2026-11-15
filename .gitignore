@@ -1,8 +1,4 @@
-build/debug
-build/release
-build/testing
-build/
+build/*
 *.o
-debugdata/dbgdata.txt
-debugdata/logs.txt
-debugdata/
+debugdata/*
+pgndata/*

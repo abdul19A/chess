@@ -6,7 +6,7 @@ Ideas for future:
     fix the texture for highlighting (off by one pixel)
  x  fix the selecting after click (test promotion)
     add file system
-    add chess position disambiguity (two rooks can take a piece, clarify which rook)
+ x  add chess position disambiguity (two rooks can take a piece, clarify which rook)
         - notes: 
         - pawns and kings CANNOT be ambiguos
 
@@ -16,3 +16,10 @@ fixes:
 
 Goals:
     Add bot
+
+Plan:
+    ChessGame -> ChessGamePlay
+            |
+            L--> ChessGameWatch
+
+    ChessGameViewer

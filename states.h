@@ -6,17 +6,17 @@
 #include "utils/tiny_bitset.h"
 #include "attributes.h"
 
-
+typedef std::array<Piece, 64> StateArray;
 class ChessState{ 
     // class for storing chess states
     private:
-    std::array<Piece, 64> stateArray; // a8 = 0 h1 = 63
+    StateArray stateArray; // a8 = 0 h1 = 63
     uint16_t halfMoveCounter; // max number of FULL moves is 2 ^ 15 = 32768, parity decides who to move
     Position enpassantMove; // position behind enpassantable pawn (0-64)
     tiny_bitset castlingMove; // who can castle 0000 
     uint8_t fiftyMoveRuleCounter; // 50 move rule // small counter
- 
-    public:
+  
+    public: 
     void populateWithFEN(std::string FEN){
         // inputs a valid FEN string
         std::istringstream iss(FEN);
@@ -152,7 +152,7 @@ class ChessState{
 
         return oss.str();
     }
-    ChessState(std::string FEN=DEFAULT_GAME_FEN){
+    ChessState(std::string FEN=DEFAULT_FEN){
         populateWithFEN(FEN);
     };
     ChessState(const ChessState& other){
@@ -231,6 +231,9 @@ class ChessState{
             count += PiecesAttributes.at(p).value;
         }
         return count;
+    }
+    inline int getNumberMoves() const{
+        return this->halfMoveCounter / 2;
     }
     protected:
     inline void clearEnpassantPosition() {

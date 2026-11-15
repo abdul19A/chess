@@ -1,6 +1,6 @@
-#include "states.h"
-#include "position.h"
-#include "tiny_bitset.h"
+#include "../states.h"
+#include "../position.h"
+#include "../utils/tiny_bitset.h"
 void qp(tiny_bitset x){
     std::cout
         << "x.getData() : " << x.getData() << '\n'

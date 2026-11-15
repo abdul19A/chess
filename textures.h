@@ -34,8 +34,6 @@ namespace OtherTexturesAttribute{
 }
 
 class ChessTexture{
-    std::string piecesFilePath;
-
     std::array<Texture2D, 12> pieceTextures;
     Texture2D boardTexture;
     Texture2D selectedTexture;
@@ -60,7 +58,7 @@ class ChessTexture{
         }
     }
 
-    void _readPiecesImage(){
+    void _readPiecesImage(std::string piecesFilePath){
         // column ->[R, B, Q, K, N, P] row -> [black, white]
         #ifdef DEBUG_MODE
             std::cout << "SEARCHING PIECES IMAGE AT: " << piecesFilePath << std::endl;
@@ -163,9 +161,9 @@ class ChessTexture{
     }
     public:
     ChessTexture(std::string piecesFilePath, float boardSize)
-     : piecesFilePath(piecesFilePath), boardSize(boardSize){
+     :  boardSize(boardSize){
         this->boardGridSize = this->boardSize/8;
-        _readPiecesImage();
+        _readPiecesImage(piecesFilePath);
         _readBoardImage();
         _createOtherTextures();
         this->isLoaded = true;

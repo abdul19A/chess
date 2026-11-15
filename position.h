@@ -1,15 +1,15 @@
 #include "states.h"
 #include "attributes.h"
 // read 70 bytes -> write into 70 bytes
-
+typedef std::map<Position, std::set<Position>> MoveMap;
 class ChessPosition : public ChessState{
     // generates moves given a chess state
-    std::map<Position, std::set<Position>> PossibleMoves;
+    MoveMap PossibleMoves;
     std::string playedMoveString;
     Position BlackKingPosition;
     Position WhiteKingPosition;
-
     bool toMoveIsChecked;
+    
     public:
     ChessPosition(std::string FEN): ChessState(FEN){
         PopulateMoves();
@@ -101,14 +101,14 @@ class ChessPosition : public ChessState{
         }
         else if (relRow == 4 // enpassant
                  && isValidPosition(getEnpassantPosition())
-                 &&    (getRow(getEnpassantPosition()) - row == dy)   // must be 1 forward
-                 && (abs(getCol(getEnpassantPosition()) )- col == 1) 
+                 && (getRow(getEnpassantPosition()) - row == dy)   // must be 1 forward
+                 && (abs(getCol(getEnpassantPosition())- col) == 1)   // must be one to the size
                 ){ // must be 1 left or 1 right
             PossibleMoves[pawnPos].emplace(getEnpassantPosition());
         }
         addIfEmpty   (pawnPos, movePosition(pawnPos,   0, dy)); 
-        addIfOpposite(pawnPos, movePosition(pawnPos,  dx, dy));
-        addIfOpposite(pawnPos, movePosition(pawnPos, -dx, dy));
+        addIfOpposite(pawnPos, movePosition(pawnPos,  dx, dy)); 
+        addIfOpposite(pawnPos, movePosition(pawnPos, -dx, dy)); 
     }
     void populateRookMoves  (Position rookPos){
         for (int i = -1; i <= 1; i+=2){
@@ -337,18 +337,18 @@ class ChessPosition : public ChessState{
     }
     std::string describeMove(Position from, Position to){
         std::ostringstream oss;
-        Piece p = getUncoloredPiece(getPiece(from));
+        Piece piece = getPiece(from);
+        Piece pieceUncolored = getUncoloredPiece(piece);
         // pawn -> just list position 
         int colFrom = getCol(from);
         int rowFrom = getRow(from);
         int colTo = getCol(to);
-
-        if (p == 'p'){
+        if (pieceUncolored == 'p'){
             if (colFrom - colTo != 0){
                 oss << getFile(colFrom) << 'x';
             }
         }
-        else if (p == 'k'){
+        else if (pieceUncolored == 'k'){
             if (colTo-colFrom == 2){
                 // queenside castle;
                 return "O-O-O";
@@ -358,17 +358,23 @@ class ChessPosition : public ChessState{
             }
             else {
                 oss << "K";
+                if (getPiece(to) != ' ') {
+                    oss << "x";
+                }
             }
         }
         else {
-            oss << uncoloredToWhite(p); // conversion to upper
+            oss << uncoloredToWhite(pieceUncolored); // conversion to upper
             // add disambiguity here (kings and pawns cannot be ambiguos)
             bool isAmbiguosRank = false;
             bool isAmbiguosFile = false;
             bool isAmbiguosMove = false;
 
             for (const auto& otherMoves: this->PossibleMoves){
-                if (getPiece(otherMoves.first) == p  // same piece
+                if (getPiece(otherMoves.first) != piece || otherMoves.first == from){
+                    continue;
+                } 
+                if (getPiece(otherMoves.first) == piece  // same piece
                     && otherMoves.second.find(to) != otherMoves.second.end()) // same ending move
                     {
                     // this move is ambiguos!
