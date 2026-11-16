@@ -27,7 +27,7 @@ int main(int argc, char** argv)
     const int screenHeight = sz + 20;
 
     std::string parent_dir = getGameParentDirectory(std::string(argv[0]));
-
+    
     #ifndef DEBUG_MODE
         SetTraceLogLevel(LOG_WARNING); 
     #endif
@@ -35,7 +35,7 @@ int main(int argc, char** argv)
     InitWindow(screenWidth, screenHeight, "Chess");
     SetTargetFPS(60);
 
-    ChessGamePlay game({10, 10}, sz, PROMOTION_TEST, parent_dir+DEFAULT_PIECES_PNG);
+    ChessGamePlay game({10, 10}, sz, DEFAULT_FEN, parent_dir+DEFAULT_PIECES_PNG);
     ChessPlayViewer view(game);
     
  

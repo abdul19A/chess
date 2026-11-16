@@ -30,7 +30,7 @@ namespace OtherTexturesAttribute{
     const Color PROMOTION_COLOR = {0xEF, 0xFE, 0xEE, 0x5F};
     const Color GAME_OVER_COLOR = {0x20, 0x20, 0x20, 0x50};
     const Color CHECK_COLOR     = {0xFF, 0x10, 0x10, 0xFF}; 
-    const float CHECK_OPACITY   = 0.4f; 
+    const float CHECK_OPACITY   = 0.1f; 
 }
 
 class ChessTexture{
@@ -44,8 +44,8 @@ class ChessTexture{
     Texture2D spotTakeTexture;
     Texture2D gameOverTexture;
 
-    float boardSize;
-    float boardGridSize;
+    int boardSize;
+    int boardGridSize;
 
     bool isLoaded;
 
@@ -115,11 +115,12 @@ class ChessTexture{
         UnloadImage(whiteImg);
     }
     void _createOtherTextures(){
+
         Image movedImage =     GenImageColor(this->boardGridSize, this->boardGridSize, OtherTexturesAttribute::MOVED_COLOR   );
         Image selectedImage =  GenImageColor(this->boardGridSize, this->boardGridSize, OtherTexturesAttribute::SELECTED_COLOR);
-        Image checkImage =     GenImageColor(this->boardGridSize, this->boardGridSize, {0x0, 0x0, 0x0, 0x0});
-        Image spotImage =      GenImageColor(this->boardGridSize, this->boardGridSize, {0x0, 0x0, 0x0, 0x0});
-        Image spotTakeImage =  GenImageColor(this->boardGridSize, this->boardGridSize, {0x0, 0x0, 0x0, 0x0});
+        Image checkImage =     GenImageColor(this->boardGridSize, this->boardGridSize, {0xFF, 0xFF, 0xFF, 0x0});
+        Image spotImage =      GenImageColor(this->boardGridSize, this->boardGridSize, {0xFF, 0xFF, 0xFF, 0x0});
+        Image spotTakeImage =  GenImageColor(this->boardGridSize, this->boardGridSize, {0xFF, 0xFF, 0xFF, 0x0});
         Image promotionImage = GenImageColor(this->boardGridSize, this->boardGridSize*4, OtherTexturesAttribute::PROMOTION_COLOR);
         Image gameOverImage =  GenImageColor(this->boardSize,     this->boardSize,       OtherTexturesAttribute::GAME_OVER_COLOR);
         // draw circle spot
@@ -128,9 +129,10 @@ class ChessTexture{
              this->boardGridSize*SpotTextureAttribute::RAD_FRACTION/2, SpotTextureAttribute::COLOR);
     
         ImageDrawCircleGradient(&spotTakeImage,
-            {this->boardGridSize/2, this->boardGridSize/2},
+            {static_cast<float>(this->boardGridSize)/2.0f,
+             static_cast<float>(this->boardGridSize)/2.0f},
             this->boardGridSize*SpotTextureAttribute::RAD_TAKE_OUTER/2, 
-            {0},
+            {0xFF, 0xFF, 0xFF, 0x0},
             WHITE
         );
         ImageAlphaClear(&spotTakeImage, {0x0}, SpotTextureAttribute::RAD_TAKE_INNER);
@@ -138,10 +140,17 @@ class ChessTexture{
         ImageColorTint(&spotTakeImage, SpotTextureAttribute::COLOR);
 
         ImageDrawCircleGradient(&checkImage,
-            {this->boardGridSize/2, this->boardGridSize/2},
+             {static_cast<float>(this->boardGridSize)/2.0f,
+              static_cast<float>(this->boardGridSize)/2.0f},
              this->boardGridSize/2, 
              OtherTexturesAttribute::CHECK_COLOR, 
-             ColorLerp({0x0, 0x0, 0x0, 0x0}, OtherTexturesAttribute::CHECK_COLOR, OtherTexturesAttribute::CHECK_OPACITY));
+             ColorLerp(
+                {OtherTexturesAttribute::CHECK_COLOR.r,
+                 OtherTexturesAttribute::CHECK_COLOR.g, 
+                 OtherTexturesAttribute::CHECK_COLOR.b, 
+                 0x0}, 
+                OtherTexturesAttribute::CHECK_COLOR,
+                OtherTexturesAttribute::CHECK_OPACITY));
 
         this->movedTexture     = LoadTextureFromImage(movedImage    );  
         this->selectedTexture  = LoadTextureFromImage(selectedImage );  
@@ -162,7 +171,9 @@ class ChessTexture{
     public:
     ChessTexture(std::string piecesFilePath, float boardSize)
      :  boardSize(boardSize){
+
         this->boardGridSize = this->boardSize/8;
+        this->boardSize = this->boardGridSize * 8; // lets it be divisible by 8
         _readPiecesImage(piecesFilePath);
         _readBoardImage();
         _createOtherTextures();

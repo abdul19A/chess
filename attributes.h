@@ -5,7 +5,6 @@
 #include <memory>
 #include <string>
 #include <utility>
-#include <raylib.h>
 #include <vector>
 #include <cmath>
 
@@ -19,9 +18,11 @@ typedef std::pair<Position, std::set<Position>> Moves;
 
 const Position INVALID_POS = 0xFF;
 const Move INVALID_MOVE = Move(INVALID_POS, INVALID_POS);
+
 std::string DEFAULT_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 std::string DEFAULT_PIECES_PNG = "resources/chesspieces.png";
 std::string DEFAULT_PGN_LOG_FOLDER = "pgndata/";
+
 namespace Promotion{
     enum choice{
         none,

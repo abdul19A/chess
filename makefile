@@ -14,7 +14,6 @@ TESTING_ARGS = $(CHESS_MAKE_ARGS)
 run: run_debug_replay
 debug: build/debug_replay
 release: build/release_replay
-debug_no_optimization: build/debug_no_optimization_replay
 run_pvp: run_debug_pvp
 run_replay: run_debug_replay
 
@@ -39,7 +38,7 @@ build/debug_no_optimization_replay: $(REPLAY_ARGS)
 
 build/release_pvp: $(PVP_ARGS)
 	@echo 'compiling pvp release'
-	$(CC) $(CFLAGS) main.cpp -o build/release_pvp $(LIBS)
+	$(CC) $(CFLAGS) pvp.cpp -o build/release_pvp $(LIBS)
 
 build/release_replay: $(REPLAY_ARGS)
 	@echo 'compiling replay release'

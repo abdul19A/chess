@@ -10,12 +10,6 @@ class ChessViewer {
       (pos / 8) * game.gridSize + game.topLeftOffset.y
     };
   }
-  inline Vector2 getGridCenter(Position pos) const{
-    return Vector2{
-      (pos % 8) * game.gridSize + game.topLeftOffset.x + game.gridSize/2,
-      (pos / 8) * game.gridSize + game.topLeftOffset.y + game.gridSize/2
-    };
-  }
 
   void DrawMoved() const{
     if (game.lastMove != INVALID_MOVE){
