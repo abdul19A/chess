@@ -9,7 +9,7 @@ class ChessAutoGame : public ChessGame{
   void _readPGN(std::string pathToPGN){
     // convers the png string to a 
     std::ifstream pgnFile(pathToPGN);
-    if (!pgnFile.is_open()) throw std::runtime_error("Unable to open file");
+    if (!pgnFile.is_open()) throw std::runtime_error("Unable to open file: "+pathToPGN);
 
     std::string line;
     std::string cur;
@@ -68,8 +68,17 @@ class ChessAutoGame : public ChessGame{
       std::cout << "Playing Move: "<< pgnStrings.at(arrayPtr) << std::endl;
     #endif
     
-    auto mv = currentPosition.decodeChessMove(pgnStrings.at(arrayPtr));
-    currentPosition.update(mv.first.first, mv.first.second, mv.second);
+    auto MovePackage = currentPosition.decodeChessMove(pgnStrings.at(arrayPtr));
+    Move move = MovePackage.first;
+    Promotion::choice promotion = MovePackage.second;
+
+    if (!currentPosition.isValidMove(move.first, move.second)){
+      std::ostringstream err;
+      err << "Invalid Move Played: ";
+      err << pgnStrings.at(arrayPtr);
+      throw std::runtime_error(err.str());
+    }
+    currentPosition.update(move.first, move.second, promotion);
     arrayPtr += playerInput;
   }
 };
