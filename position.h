@@ -88,6 +88,7 @@ class ChessPosition : public ChessState{
             }
         }
     }
+    
     void populatePawnMoves(Position pawnPos){
         // enpassant and promotion not yet implemented
         int relRow = getRelativeRow(pawnPos);
@@ -184,6 +185,7 @@ class ChessPosition : public ChessState{
     bool isInCheck(bool isWhite) const{
         return isPieceBeingAttacked(isWhite? this->WhiteKingPosition:this->BlackKingPosition);
     }
+    
     void filterInvalidCastling(){
         Position kingPos = isWhiteToMove()? this->WhiteKingPosition: this->BlackKingPosition;
         int relRow = getRelativeRow(kingPos);
@@ -271,8 +273,7 @@ class ChessPosition : public ChessState{
             else if (relRowFrom == 6 && choice != Promotion::none){ // promotion move, also let the filter skip over this
                 nextPosition.PromotePiece(from, to, choice);
             }
-            playedPawnMove = true;
-            
+            playedPawnMove = true;   
         }
 
         if (pieceType == 'k'){ // any king move results in castling being disabled
@@ -420,8 +421,131 @@ class ChessPosition : public ChessState{
         }
         return effectStr;
     }
-    
+    std::set<Position> findPiece(Piece p){
+        std::set<Position> positions;
+        for (auto& moves: PossibleMoves){
+            if (getPiece(moves.first) == p){
+                positions.emplace(moves.first);
+            }
+        }
+        return positions;
+    }
+    Position searchForMoveFrom(Piece p, Position to, char file_hint = 0, char rank_hint = 0){
+        std::set<Position> similiarPieces = findPiece(isWhiteToMove()? p: getUncoloredPiece(p));
+        std::vector<Position> foundMoves;
+        for (Position pos: similiarPieces){
+            const auto& moves = PossibleMoves.at(pos);
+            if (moves.find(to) != moves.end()){
+                foundMoves.push_back(pos);
+            }
+        }
+        switch (foundMoves.size()){
+        case 0: throw std::runtime_error("No move found");
+        case 1: return foundMoves.at(0);
+        default:
+            Position foundPosition;
+            bool isFound = false;
+            for (Position pos: foundMoves){
+                if ((!file_hint || getFile(getCol(pos)) == file_hint) &&
+                    (!rank_hint || getRank(getRow(pos)) == rank_hint) ){
+                    if (isFound) throw std::runtime_error("Argument hints are too ambiguos");
+                    isFound = true;
+                    foundPosition = pos;
+                }
+            }
+            if (isFound){
+                return foundPosition;
+            }
+            else {
+                throw std::runtime_error("Argument hints are too restrictive");
+            }
+        }
+    }
+
     public:
+    std::pair<Move, Promotion::choice> decodeChessMove(std::string_view chessMove){
+        std::pair<Move, Promotion::choice> result;
+        
+        char first = chessMove[0];
+        char last = chessMove[chessMove.size()-1];
+        Position from;
+
+        // remove the move effects at the end
+        if (last == '#' || last == '+'){
+            chessMove = chessMove.substr(0, chessMove.size()-1);
+        }
+        // castling
+        if (chessMove == "O-O-O"){
+            from = isWhiteToMove()? this->WhiteKingPosition : this->BlackKingPosition;
+            return {{from, movePosition(from, -2, 0)}, Promotion::none};
+        }
+        else if (chessMove == "O-O"){
+            from = isWhiteToMove()? this->WhiteKingPosition : this->BlackKingPosition;
+            return {{from, movePosition(from, 2, 0)}, Promotion::none};
+        }
+
+        // piece moves
+        if (first >= 'A' && first <= 'Z'){
+            // get the move from the last2 characters
+            std::string last2(chessMove.substr(chessMove.size() - 2));
+            chessMove = chessMove.substr(0, chessMove.size()-2);
+            if (chessMove.at(chessMove.size()-1) == 'x'){
+                chessMove = chessMove.substr(0, chessMove.size()-1);
+            }
+            Position to = getIndexPosition(last2);
+
+            Piece piece = chessMove[0];
+            char file_hint = 0;
+            char rank_hint = 0;
+            
+            if (chessMove.size() == 2){
+                if (isValidFile(chessMove[1])){
+                    file_hint = chessMove[1];
+                }
+                else if (isValidRank(chessMove[1])){
+                    rank_hint = chessMove[1];
+                }
+                else throw std::runtime_error("Invalid character found");
+            }
+            else if (chessMove.size() == 3){
+                file_hint = chessMove[1];
+                rank_hint = chessMove[2];
+            }
+            else if (chessMove.size() != 1) throw std::runtime_error("Invalid str size");
+
+            from = searchForMoveFrom(piece, to, file_hint, rank_hint);
+            return {{from, to}, Promotion::none};
+        }
+        else { // pawn moves
+            Promotion::choice choice = Promotion::none;
+
+            if (chessMove.at(chessMove.size() - 2) == '='){
+                choice = getPromotionChoice(chessMove[chessMove.size() - 1]);
+                chessMove = chessMove.substr(0, chessMove.size()-2);   
+            }
+
+            std::string last2(chessMove.substr(chessMove.size() - 2));
+            chessMove = chessMove.substr(0, chessMove.size()-2);
+
+            char file_hint;
+            if (chessMove.size() > 0 && chessMove.at(chessMove.size()-1) == 'x'){
+                chessMove = chessMove.substr(0, chessMove.size()-1);
+                file_hint = chessMove[0];
+            }
+             
+            Position to = getIndexPosition(last2);
+            from = searchForMoveFrom('P', to, chessMove[0]);
+            return {{from, to}, choice};
+        }
+
+        // Qxe4+
+        // Qe4#
+        // O-O-O
+        // e4
+        // exd5
+        //Qee4
+        //Q1e4
+    }
     bool isMovingPiece(Position piece) const{
         if (PossibleMoves.find(piece) == PossibleMoves.end()) return false;
         else return true;
@@ -490,7 +614,6 @@ class ChessPosition : public ChessState{
         return (getFiftyMoveRuleCounter() >= 50 || this->PossibleMoves.size() == 0);
     }
     void update(Position from, Position to, Promotion::choice possiblePromotion = Promotion::none){
-
         std::string moveStr = describeMove(from, to);  
         *this = getNextPosition(from, to, possiblePromotion);
         this->toMoveIsChecked = isInCheck(isWhiteToMove());

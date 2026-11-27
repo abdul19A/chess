@@ -1,6 +1,8 @@
 #pragma once
 #include "attributes.h"
 #include "gameplay.h"
+#include "automatic.h"
+
 class ChessViewer {
   protected:
   const ChessGame& game;
@@ -75,6 +77,7 @@ class ChessViewer {
     DrawBoard();
     DrawMoved();
     DrawCheck();
+    DrawPieces();
     DrawGameOver();
   }
 };
@@ -140,9 +143,11 @@ class ChessPlayViewer : ChessViewer{
       if (p == ' ') return; 
       const Texture2D& pieceTexture = gamePlay.texture.getPieceTexture(p);
       Vector2 tl = gamePlay.interaction.getMouse();
-      tl.x -= gamePlay.gridSize/2;
-      tl.y -= gamePlay.gridSize/2;
-      DrawTextureV(pieceTexture, {std::floor(tl.x), std::floor(tl.y)}, WHITE);
+
+      tl.x -= (pieceTexture.width)/2;
+      tl.y -= (pieceTexture.height)/2;
+
+      DrawTextureV(pieceTexture, tl, WHITE);
     }
   }
   void DrawPromotion(){
@@ -172,5 +177,12 @@ class ChessPlayViewer : ChessViewer{
     DrawSpot(); // interactable
     DrawDraggedPiece(); // interactable
     DrawPromotion(); //interactable 
+    DrawGameOver();
   }
+};
+
+class ChessAutoPlayViewer : public ChessViewer{
+  const ChessAutoGame& gameAuto;
+  public:
+  ChessAutoPlayViewer(const ChessAutoGame& game) : ChessViewer(game), gameAuto(game) {}
 };

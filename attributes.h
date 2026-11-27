@@ -24,7 +24,7 @@ std::string DEFAULT_PIECES_PNG = "resources/chesspieces.png";
 std::string DEFAULT_PGN_LOG_FOLDER = "pgndata/";
 
 namespace Promotion{
-    enum choice{
+    enum choice: char{
         none,
         queen,
         knight,
@@ -70,7 +70,6 @@ inline Position    getIndexPosition        (std::string s){
     // converts chess notation a8-h1 to a number 0-63
     return ((s[0]-'a')) + ((7-(s[1]-'1'))*8);
 }
-
 inline Position    movePosition            (Position from, int dx, int dy) {
     int x = dx + (from % 8);
     if (x >= 8 || x < 0) return INVALID_POS;
@@ -131,4 +130,21 @@ inline Piece       getUncoloredPiece       (Piece c){
 }
 inline Position    getPosition             (Position x, Position y){
     return y * 8 + x;
+}
+inline bool        isValidRank             (Position rank){
+    return rank >= '1' && rank <= '8'; 
+}
+inline bool        isValidFile             (Position file){
+    return file >= 'a' && file <= 'h'; 
+}
+
+Promotion::choice getPromotionChoice(Piece p){
+    switch (p){
+        case 'Q': return Promotion::queen;
+        case 'N': return Promotion::knight;
+        case 'R': return Promotion::rook;
+        case 'B': return Promotion::bishop;
+        default:
+            throw std::runtime_error("Invalid Promotion Choice");
+    }
 }

@@ -1,6 +1,6 @@
 #include <raylib.h>
 #include <fstream>
-#include "gameplay.h"
+#include "automatic.h"
 #include "viewer.h"
 #include "utils/filepathreader.h"
 
@@ -35,14 +35,13 @@ int main(int argc, char** argv)
     InitWindow(screenWidth, screenHeight, "Chess");
     SetTargetFPS(60);
 
-    ChessGamePlay game({10, 10}, sz, ENPASSANT_CHECKMATE, parent_dir+DEFAULT_PIECES_PNG);
-    ChessPlayViewer view(game);
-    
- 
+    ChessAutoGame game({10, 10}, sz, parent_dir+"pgndata/input.txt", DEFAULT_FEN, parent_dir+DEFAULT_PIECES_PNG);
+    ChessAutoPlayViewer view(game);
+
     #ifdef DEBUG_MODE
         std::cout << "RUNNING: DEBUG MODE" << std::endl;
-    #else
-        std::cout << "RUNNING: RELEASE MODE" << std::endl;
+        //std::cout << "EXITING EARLY FOR DEBUG STATS" << std::endl;
+        //return 0;
     #endif
 
     while (!WindowShouldClose()){
@@ -52,14 +51,11 @@ int main(int argc, char** argv)
             view.Draw();
         EndDrawing();
     }
+
     #ifdef DEBUG_MODE
         std::cout << "size of ChessGame object: " << sizeof(game) << std::endl;
     #endif
-    CloseWindow();
-
-    std::ofstream pgnLogFile(DEFAULT_PGN_LOG_FOLDER+"log.txt");
-    pgnLogFile << game.getPGN();
-    pgnLogFile.close();
     
+    CloseWindow();
     return 0;
 }

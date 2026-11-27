@@ -191,3 +191,12 @@ class ChessPlayerDragMove : public ChessPlayerInteraction{
         return this->isDragging;
     }
 };
+class ChessPlayerKeyboardInput{
+    public:
+    ChessPlayerKeyboardInput() {}
+    static int getDirection(){
+        if (IsKeyReleased(KEY_RIGHT)) return 1;
+        if (IsKeyReleased(KEY_LEFT)) return -1;
+        return 0;
+    }
+};

@@ -1,3 +1,9 @@
+How do I go back to a previous state?
+    - replay from the start to the previous <- easies, worst efficeiency
+    - store all previous positions <- saves memory, hard to make work
+    - store all previous states <- 
+    - create a log class so we reverse those logs <- best practice, most work
+
 Ideas for future:
  x  change states.h to use bitset instead of uint8_t for castling rights
  x  change 50 move rule to include takes
@@ -12,8 +18,14 @@ Ideas for future:
 fixes:
     fixed bug that does not disable castling if a rook is taken
     reduced chessState size back down to 70 bytes
-    fixed off texture highlighting by making the board size a multiple of 8
+    fixed off grid textures highlighting by making the board size a multiple of 8
     fixed check gradient being too dark
+    fixed offset dragging texture by offsetting to the left by the texture size rather by grid
+    reduced promotion enum size to 1 byte + more promotion usages
+    added automatic.h to automate a game (can only progress forward)
+    added move searcher based on piece and to position along with hints
+    added chess move reader (along with pgn reader)
+
 
 Discarded:
     add three-fold repetition
