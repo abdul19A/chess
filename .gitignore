@@ -1,5 +1,4 @@
-build/debug
-build/release
-build/testing
-build/
+build/*
 *.o
+debugdata/*
+pgndata/*

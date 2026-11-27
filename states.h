@@ -1,22 +1,22 @@
 #pragma once
-#include <set>
 #include <sstream>
-#include <bitset>
 #include <iostream>
 #include <array>
+
+#include "utils/tiny_bitset.h"
 #include "attributes.h"
 
-
-class ChessState{
+typedef std::array<Piece, 64> StateArray;
+class ChessState{ 
     // class for storing chess states
     private:
-    std::array<Piece, 64> stateArray; // a8 = 0 h1 = 63
-    uint16_t numHalfMoves; // max number of FULL moves is 2 ^ 15 = 32768, parity decides who to move
+    StateArray stateArray; // a8 = 0 h1 = 63
+    uint16_t halfMoveCounter; // max number of FULL moves is 2 ^ 15 = 32768, parity decides who to move
     Position enpassantMove; // position behind enpassantable pawn (0-64)
-    uint8_t castlingMove; // who can castle 0000
-    uint8_t lastPawnMove; // 50 move rule // small counter
-
-    public:
+    tiny_bitset castlingMove; // who can castle 0000 
+    uint8_t fiftyMoveRuleCounter; // 50 move rule // small counter
+  
+    public: 
     void populateWithFEN(std::string FEN){
         // inputs a valid FEN string
         std::istringstream iss(FEN);
@@ -25,7 +25,7 @@ class ChessState{
         std::string toMoveString;        iss >> toMoveString;
         std::string castlingMoveString;  iss >> castlingMoveString;
         std::string enpassantMoveString; iss >> enpassantMoveString;
-        std::string lastPawnMoveString;  iss >> lastPawnMoveString;
+        std::string fiftyMoveRuleCounterString;  iss >> fiftyMoveRuleCounterString;
         std::string numFullMovesString;  iss >> numFullMovesString;
         
         // fill state array
@@ -47,10 +47,10 @@ class ChessState{
         }
         // fill num half moves
         if (toMoveString == "b"){
-            this->numHalfMoves = 1;
+            this->halfMoveCounter = 1;
         }
         else if (toMoveString == "w"){
-            this->numHalfMoves = 0;
+            this->halfMoveCounter = 0;
         }
         else {
             throw std::runtime_error("Invalid character in To Move string");
@@ -59,7 +59,7 @@ class ChessState{
         if (!isNumeric(numFullMovesString))
             throw std::runtime_error("Non-Numeric value in Num of full moves");
         else 
-            this->numHalfMoves += (stoi(numFullMovesString)-1) * 2; // starts at 1 idk why
+            this->halfMoveCounter += (stoi(numFullMovesString)-1) * 2; // starts at 1 idk why
         
         // fill enpassant move
         if (isValidPositionString(enpassantMoveString)){
@@ -71,23 +71,23 @@ class ChessState{
             throw std::runtime_error("Invalid character in enpassant string");
         
         // fill castling rights 
-        this->castlingMove = 0;
+        this->castlingMove.reset();
         if (castlingMoveString != "-"){
             for (const char c: castlingMoveString){
                 switch (c){
-                    case 'K': castlingMove |= 0b0001; break;
-                    case 'Q': castlingMove |= 0b0010; break;
-                    case 'k': castlingMove |= 0b0100; break;
-                    case 'q': castlingMove |= 0b1000; break;
+                    case 'K': castlingMove.flip(0); break;
+                    case 'Q': castlingMove.flip(1); break;
+                    case 'k': castlingMove.flip(2); break;
+                    case 'q': castlingMove.flip(3); break;
                     default: throw std::runtime_error("Invalid character in castling string");
                 }
             }
         }
         // fill last pawn move
-        if (!isNumeric(lastPawnMoveString))
+        if (!isNumeric(fiftyMoveRuleCounterString))
             throw std::runtime_error("Non-Numeric value in Num of full moves");
         else 
-            this->lastPawnMove = stoi(lastPawnMoveString); // starts at 1 idk why
+            this->fiftyMoveRuleCounter = stoi(fiftyMoveRuleCounterString); // starts at 1 idk why
     }
     std::string getFEN(){
         std::ostringstream oss;
@@ -125,11 +125,11 @@ class ChessState{
         
         // castling
         oss << " ";
-        if (castlingMove){
-            if ((castlingMove & 0b0001) == 0b0001) oss << "K";
-            if ((castlingMove & 0b0010) == 0b0010) oss << "Q";
-            if ((castlingMove & 0b0100) == 0b0100) oss << "k";
-            if ((castlingMove & 0b1000) == 0b1000) oss << "q";
+        if (castlingMove.any()){
+            if (castlingMove.at(0)) oss << "K";
+            if (castlingMove.at(1)) oss << "Q";
+            if (castlingMove.at(2)) oss << "k";
+            if (castlingMove.at(3)) oss << "q";
         }
         else{
             oss << "-";
@@ -144,31 +144,31 @@ class ChessState{
         }
         // num pawn moves
         oss << " ";
-        oss << (int)this->lastPawnMove;
+        oss << (int)this->fiftyMoveRuleCounter;
 
         // num full moves
         oss << " ";
-        oss << (int)(this->numHalfMoves)/2+1;
+        oss << (int)(this->halfMoveCounter)/2+1;
 
         return oss.str();
     }
-    ChessState(std::string FEN){
+    ChessState(std::string FEN=DEFAULT_FEN){
         populateWithFEN(FEN);
     };
     ChessState(const ChessState& other){
         for (int i = 0; i < 64; i++) this->stateArray[i] = other.stateArray[i];
-        this->numHalfMoves = other.numHalfMoves;
+        this->halfMoveCounter = other.halfMoveCounter;
         this->enpassantMove = other.enpassantMove;
         this->castlingMove = other.castlingMove;
-        this->lastPawnMove = other.lastPawnMove;
+        this->fiftyMoveRuleCounter = other.fiftyMoveRuleCounter;
     }
     ChessState& operator=(const ChessState& other){
         if (this == &other) return *this;
         for (int i = 0; i < 64; i++) this->stateArray[i] = other.stateArray[i];
-        this->numHalfMoves =  other.numHalfMoves;
+        this->halfMoveCounter =  other.halfMoveCounter;
         this->enpassantMove = other.enpassantMove;
         this->castlingMove =  other.castlingMove;
-        this->lastPawnMove =  other.lastPawnMove;
+        this->fiftyMoveRuleCounter =  other.fiftyMoveRuleCounter;
         return *this;
     }
     void printRawBoard(){
@@ -187,9 +187,9 @@ class ChessState{
         //printRawBoard();
         std::cout 
         << "enpassantMove: " << getChessPosition(enpassantMove) << '\n'// position behind enpassantable pawn (0-64)
-        << " castlingMove: " << std::bitset<4>{castlingMove} << '\n' // who can castle 0000
-        << "lastPawnMove : " << (int)lastPawnMove << '\n'// 50 move rule
-        << "numHalfMoves : " << (int)numHalfMoves << '\n' // max number of FULL moves is 2 ^ 15 = 32768, parity is who is to move
+        << " castlingMove: " << castlingMove << '\n' // who can castle 0000
+        << "fiftyMoveRuleCounter : " << (int)fiftyMoveRuleCounter << '\n'// 50 move rule
+        << "halfMoveCounter : " << (int)halfMoveCounter << '\n' // max number of FULL moves is 2 ^ 15 = 32768, parity is who is to move
         << std::endl;
     }
     inline Piece getPiece(Position indexPosition) const{
@@ -205,24 +205,35 @@ class ChessState{
         return isBlackColor(getPiece(indexPosition));
     }
     inline bool isWhiteToMove() const{
-        return this->numHalfMoves % 2 == 0;
+        return this->halfMoveCounter % 2 == 0;
     }
     inline bool isPieceToMove(Position indexPosition) const{
         return (isWhiteToMove() && isWhitePiece(indexPosition)) || (!isWhiteToMove() && isBlackPiece(indexPosition));
     }
     inline bool canCastleQueenside(bool isWhite) const{
-        if (isWhite) return castlingMove & 0b0010;
-        else return castlingMove & 0b1000;
+        if (isWhite) return castlingMove.at(1);
+        else return castlingMove.at(3);
     }
     inline bool canCastleKingside(bool isWhite) const{
-        if (isWhite) return castlingMove & 0b0001;
-        else return castlingMove & 0b0100;
+        if (isWhite) return castlingMove.at(0);
+        else return castlingMove.at(2);
     }
     inline Position getEnpassantPosition() const {
         return this->enpassantMove; 
     }
-    inline int getLastPawnMove() const{
-        return this->lastPawnMove;
+    inline int getFiftyMoveRuleCounter() const{
+        return this->fiftyMoveRuleCounter;
+    }
+    inline int calculatePieceAdvantage() const {
+        int count = 0;
+        for (const Piece p: this->stateArray){
+            if (p == ' ') continue;
+            count += PiecesAttributes.at(p).value;
+        }
+        return count;
+    }
+    inline int getNumberMoves() const{
+        return this->halfMoveCounter / 2;
     }
     protected:
     inline void clearEnpassantPosition() {
@@ -232,24 +243,24 @@ class ChessState{
         this->enpassantMove = newPos; 
     }
     inline void incrementHalfMove() {
-        this->numHalfMoves++;
+        this->halfMoveCounter++;
     }
-    inline void incrementLastPawnMove(){
-        this->lastPawnMove++;
+    inline void incrementFiftyMoveRule(){
+        this->fiftyMoveRuleCounter++;
     }
-    inline void resetLastPawnMove(){
-        this->lastPawnMove = 0;
+    inline void resetFiftyMoveRule(){
+        this->fiftyMoveRuleCounter = 0;
     }
     inline void disableQueensideCastle(bool isWhite){
-        if (isWhite) castlingMove &= 0b1101;
-        else castlingMove &= 0b0111;
+        if (isWhite) castlingMove.reset(1);
+        else castlingMove.reset(3);
     }
     inline void disableKingsideCastle(bool isWhite){
-        if (isWhite) castlingMove &= 0b1110;
-        else castlingMove &= 0b1011;
+        if (isWhite) castlingMove.reset(0);
+        else castlingMove.reset(2);
     }
-    inline void killPiece(Position pos){
-        this->stateArray[pos] = ' ';
+    inline void killPiece(Position from){
+        this->stateArray[from] = ' ';
     }
     inline void MovePieceRaw(Position from, Position to){
         this->stateArray[to] = this->stateArray[from];

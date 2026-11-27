@@ -2,11 +2,19 @@
     "tasks": [
         {
             "type": "shell",
-            "label": "Debug",
-            "command": "make debug_no_o",
+            "label": "DebugReplay",
+            "command": "make build/debug_no_optimization_replay",
             "group": {
                 "kind": "build",
                 "isDefault": true
+            }
+        },
+        {
+            "type": "shell",
+            "label": "DebugPVP",
+            "command": "make build/debug_no_optimization_pvp",
+            "group": {
+                "kind": "build"
             }
         },
         {
