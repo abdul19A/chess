@@ -35,7 +35,7 @@ class ChessPosition : public ChessState{
         this->BlackKingPosition = other.BlackKingPosition;
         this->WhiteKingPosition = other.WhiteKingPosition;
         this->toMoveIsChecked   = other.toMoveIsChecked;
-        
+
         return *this;
     }
     void PopulateMoves(){
@@ -146,7 +146,7 @@ class ChessPosition : public ChessState{
          && isEmptySpot(movePosition(kingPos, 1, 0))){
             addIfEmpty(kingPos, movePosition(kingPos, 2, 0));
         }
-        else if (canCastleQueenside(isWhite)
+        if (canCastleQueenside(isWhite)
               && isEmptySpot(movePosition(kingPos, -1, 0))
               && isEmptySpot(movePosition(kingPos, -3, 0))){
             addIfEmpty(kingPos, movePosition(kingPos, -2, 0));
@@ -351,11 +351,11 @@ class ChessPosition : public ChessState{
             }
         }
         else if (pieceUncolored == 'k'){
-            if (colTo-colFrom == 2){
+            if (colTo-colFrom == -2){
                 // queenside castle;
                 return "O-O-O";
             }
-            else if (colTo-colFrom == -2){
+            else if (colTo-colFrom == 2){
                 return "O-O";
             }
             else {
