@@ -1,7 +1,7 @@
 How do I go back to a previous state?
-    - replay from the start to the previous <- easies, worst efficeiency
-    - store all previous positions <- saves memory, hard to make work
-    - store all previous states <- 
+    - replay from the start to the previous <- easiest, good memory, bad efficeiency ()
+    - store all previous positions <- wastes memory easy to make work
+    - store all previous states <- hard work
     - create a log class so we reverse those logs <- best practice, most work
 
 Ideas for future:

@@ -4,6 +4,7 @@
 
 class ChessAutoGame : public ChessGame{
   std::vector<std::string> pgnStrings;
+  std::string startingFEN;
   int arrayPtr;
 
   void _readPGN(std::string pathToPGN){
@@ -59,19 +60,18 @@ class ChessAutoGame : public ChessGame{
                    arrayPtr(0)
                    {
                   _readPGN(pathToPGN);
+                  startingFEN = FEN;
                 }
-  void update(){
-    int playerInput = ChessPlayerKeyboardInput::getDirection();
-    if (arrayPtr >= pgnStrings.size() || arrayPtr < 0 || playerInput <= 0) return;
-    
+
+  private:
+  void incrementState(){
+    if (arrayPtr >= pgnStrings.size()) return;
     #ifdef DEBUG_MODE
       std::cout << "Playing Move: "<< pgnStrings.at(arrayPtr) << std::endl;
     #endif
-    
     auto MovePackage = currentPosition.decodeChessMove(pgnStrings.at(arrayPtr));
     Move move = MovePackage.first;
     Promotion::choice promotion = MovePackage.second;
-
     if (!currentPosition.isValidMove(move.first, move.second)){
       std::ostringstream err;
       err << "Invalid Move Played: ";
@@ -79,6 +79,26 @@ class ChessAutoGame : public ChessGame{
       throw std::runtime_error(err.str());
     }
     currentPosition.update(move.first, move.second, promotion);
-    arrayPtr += playerInput;
+    arrayPtr++;
   }
+  void decrementState(){
+    if (arrayPtr == 0) return;
+    int newArrayPtr = arrayPtr-1;
+    arrayPtr = 0;
+    currentPosition = ChessPosition(startingFEN);
+    while (arrayPtr < newArrayPtr) incrementState();
+  }
+  public:
+  void update(){
+    int playerInput = ChessPlayerKeyboardInput::getDirection();
+    if (!playerInput) return;
+    
+    if (playerInput > 0){
+      incrementState();
+    }
+    else {
+      decrementState();
+    }
+  }
+  
 };

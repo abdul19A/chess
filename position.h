@@ -30,11 +30,12 @@ class ChessPosition : public ChessState{
     ChessPosition& operator=(const ChessPosition& other){
         if (this == &other) return *this;
         ChessState::operator=(other);
-        this->PossibleMoves = other.PossibleMoves;
+        this->PossibleMoves     = other.PossibleMoves;
+        this->playedMoveString  = other.playedMoveString;
         this->BlackKingPosition = other.BlackKingPosition;
         this->WhiteKingPosition = other.WhiteKingPosition;
-        this->toMoveIsChecked = other.toMoveIsChecked;
-        this->playedMoveString = other.playedMoveString;
+        this->toMoveIsChecked   = other.toMoveIsChecked;
+        
         return *this;
     }
     void PopulateMoves(){

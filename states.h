@@ -164,11 +164,11 @@ class ChessState{
     }
     ChessState& operator=(const ChessState& other){
         if (this == &other) return *this;
-        for (int i = 0; i < 64; i++) this->stateArray[i] = other.stateArray[i];
-        this->halfMoveCounter =  other.halfMoveCounter;
-        this->enpassantMove = other.enpassantMove;
-        this->castlingMove =  other.castlingMove;
-        this->fiftyMoveRuleCounter =  other.fiftyMoveRuleCounter;
+        this->stateArray           = other.stateArray;
+        this->halfMoveCounter      = other.halfMoveCounter;
+        this->enpassantMove        = other.enpassantMove;
+        this->castlingMove         = other.castlingMove;
+        this->fiftyMoveRuleCounter = other.fiftyMoveRuleCounter;
         return *this;
     }
     void printRawBoard(){
