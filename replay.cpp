@@ -15,7 +15,7 @@ int main(int argc, char** argv)
     int sz = 300;
 
     std::string parent_dir = getGameParentDirectory(std::string(argv[0]));
-    std::string local_path_to_pgn = "pgndata/default.txt";
+    std::string local_path_to_pgn = "pgndata/default.pgn";
     std::string local_path_to_pieces = DEFAULT_PIECES_PNG;
 
     for (int i = 1; i < argc; i++){
@@ -23,7 +23,7 @@ int main(int argc, char** argv)
         if (isNumeric(curArg)){
             sz = std::stoi(curArg);
         }
-        else if (isPostfixed(curArg, ".txt") && isPrefixed(curArg, "pgndata/")){
+        else if (isPostfixed(curArg, ".pgn")){
             local_path_to_pgn = curArg;
         }
         else if (isPostfixed(curArg, ".png") && isPrefixed(curArg, "resources/")){

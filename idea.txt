@@ -1,14 +1,18 @@
 Ideas for future:
- x  change states.h to use bitset instead of uint8_t for castling rights
- x  change 50 move rule to include takes
- x  update the order so the dragged piece can appear over everything
- x  fix the texture for highlighting (off by one pixel)
- x  fix the selecting after click (test promotion)
- x  add file system for png saving and reading (kinda falls into replay mode) 
- x  add chess position disambiguity (two rooks can take a piece, clarify which rook)
-        - notes: 
-        - pawns and kings CANNOT be ambiguos
- x  add replay mode (preplayed game, iterate through arrows)
+
+
+
+Future Goals:
+    Add bot
+    
+
+Discarded:
+    add three-fold repetition
+    - I removed it because it requires storing the same position numerous times 
+    - Also I still havent implemented a proper way of winning/losing/drawing
+    - Might be revisted later
+    - The point of this project is to play/see the game rather than evaluate it
+
 fixes:
     fixed bug that does not disable castling if a rook is taken
     reduced chessState size back down to 70 bytes
@@ -19,16 +23,17 @@ fixes:
     added automatic.h to automate a game (can only progress forward)
     added move searcher based on piece and to position along with hints
     added chess move reader (along with pgn reader)
-
-
-Discarded:
-    add three-fold repetition
-    - I removed it because it requires storing the same position numerous times 
-    - Also I still havent implemented a proper way of winning/losing/drawing
-    - Might be revisted later
-    - The point of this project is to play/see the game rather than evaluate it
-
-Future Goals:
-    Add bot
+    fixed castling move not converting to correct chess move
+    fixed queenside castling not being enabled when kingside castling is enabled
     
-
+Done:
+ x  change states.h to use bitset instead of uint8_t for castling rights
+ x  change 50 move rule to include takes
+ x  update the order so the dragged piece can appear over everything
+ x  fix the texture for highlighting (off by one pixel)
+ x  fix the selecting after click (test promotion)
+ x  add file system for png saving and reading (kinda falls into replay mode) 
+ x  add chess position disambiguity (two rooks can take a piece, clarify which rook)
+        - notes: 
+        - pawns and kings CANNOT be ambiguos
+ x  add replay mode (preplayed game, iterate through arrows)

@@ -1,3 +1,5 @@
 build/*
 *.o
 debugdata/*
+pgndata/downloaded
+converter/

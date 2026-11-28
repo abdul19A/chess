@@ -64,8 +64,9 @@ class ChessAutoGame : public ChessGame{
                 }
 
   private:
-  void incrementState(){
-    if (arrayPtr >= pgnStrings.size()) return;
+  public:
+  bool incrementState(){
+    if (arrayPtr >= pgnStrings.size()) return false;
     #ifdef DEBUG_MODE
       std::cout << "Playing Move: "<< pgnStrings.at(arrayPtr) << std::endl;
     #endif
@@ -80,15 +81,16 @@ class ChessAutoGame : public ChessGame{
     }
     currentPosition.update(move.first, move.second, promotion);
     arrayPtr++;
+    return true;
   }
-  void decrementState(){
-    if (arrayPtr == 0) return;
+  bool decrementState(){
+    if (arrayPtr <= 0) return false;
     int newArrayPtr = arrayPtr-1;
     arrayPtr = 0;
     currentPosition = ChessPosition(startingFEN);
     while (arrayPtr < newArrayPtr) incrementState();
+    return true;
   }
-  public:
   void update(){
     int playerInput = ChessPlayerKeyboardInput::getDirection();
     if (!playerInput) return;

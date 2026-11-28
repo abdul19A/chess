@@ -46,7 +46,12 @@ build/release_pvp: $(PVP_ARGS)
 build/release_replay: $(REPLAY_ARGS)
 	@echo 'compiling replay release'
 	$(CC) $(CFLAGS) replay.cpp -o build/release_replay $(LIBS)
+
 # build tests
+build/test_replay: tests/replay_test.cpp $(REPLAY_ARGS)
+	@echo 'compiling replay testing'
+	$(CC) $(CFLAGS) tests/replay_test.cpp -o build/test_replay $(LIBS)
+	
 build/test_bitset: tests/tinybitset_test.cpp $(TESTING_ARGS)
 	@echo 'compiling bitset testing'
 	$(CC) $(CFLAGS) tests/tinybitset_test.cpp -o build/test_bitset $(LIBS)
@@ -66,11 +71,15 @@ run_debug_replay: build/debug_replay $(REPLAY_ARGS)
 
 run_release_pvp: build/release_pvp $(PVP_ARGS)
 	@echo 'running pvp release mode with window size' = $(WINDOW_SIZE)
-	./build/release_pvp $(WINDOW_SIZE) $(PGN_FILE_PATH) $(PIECES_FILE_PATH)
+	./build/release_pvp $(WINDOW_SIZE)
 
 run_release_replay: build/release_replay $(REPLAY_ARGS)
 	@echo 'running replay release mode with window size = $(WINDOW_SIZE)'
-	./build/release_replay $(WINDOW_SIZE)
+	./build/release_replay $(WINDOW_SIZE) $(PGN_FILE_PATH) $(PIECES_FILE_PATH)
+
+# tests running
+run_test_replay: build/test_replay $(REPLAY_ARGS)
+	./build/test_replay 
 
 run_test_bitset: build/test_bitset $(TESTING_ARGS)
 	./build/test_bitset
