@@ -3,6 +3,8 @@
 A chess game viewer/player written in C++ using [raylib](https://www.raylib.com/).
 
 <img width="607" height="610" alt="image" src="https://github.com/user-attachments/assets/7c6ea802-b8f3-4aa8-aef0-67e0159f9752" />
+## Showcase Video
+[![ChessShowcaseVideo](https://img.youtube.com/vi/z0-S35afrZY/0.jpg)](https://www.youtube.com/watch?v=z0-S35afrZY)
 
 ## Features
 
