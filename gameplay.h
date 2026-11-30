@@ -3,6 +3,7 @@
 
 class ChessGamePlay : public ChessGame{
   friend class ChessPlayViewer;
+  protected:
   ChessPlayerDragMove interaction;
   // pgn
   std::string savedPGN;
@@ -20,7 +21,7 @@ class ChessGamePlay : public ChessGame{
      interaction(topLeftOffset, boardScale)
      {}
   
-  private:
+  protected:
   bool handlePromotion(Move playedMove){ 
     if (currentPosition.isPromotingPiece(playedMove.first)){
       this->isPromptingPromotion = true;
@@ -87,9 +88,11 @@ class ChessGamePlay : public ChessGame{
     else if (interaction.HasCompletedMove()){
       playedMove = PlayMove();
     }
+
     if (playedMove){
       documentMove();  
-    } 
+    }
+
     #ifdef DEBUG_MODE
       std::cout << "---- Interaction ----" << std::endl;
       interaction.print();

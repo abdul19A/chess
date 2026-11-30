@@ -70,19 +70,18 @@ class ChessAutoGame : public ChessGame{
     #ifdef DEBUG_MODE
       std::cout << "Playing Move: "<< pgnStrings.at(arrayPtr) << std::endl;
     #endif
-    auto MovePackage = currentPosition.decodeChessMove(pgnStrings.at(arrayPtr));
-    Move move = MovePackage.first;
-    Promotion::choice promotion = MovePackage.second;
-    if (!currentPosition.isValidMove(move.first, move.second)){
+    MovePackage chosenMove = currentPosition.decodeChessMove(pgnStrings.at(arrayPtr));
+    if (!currentPosition.isValidMove(chosenMove.from, chosenMove.to)){
       std::ostringstream err;
       err << "Invalid Move Played: ";
       err << pgnStrings.at(arrayPtr);
       throw std::runtime_error(err.str());
     }
-    currentPosition.update(move.first, move.second, promotion);
+    currentPosition.update(chosenMove.from, chosenMove.to, chosenMove.promotionChoice);
     arrayPtr++;
     return true;
   }
+  
   bool decrementState(){
     if (arrayPtr <= 0) return false;
     int newArrayPtr = arrayPtr-1;
@@ -91,6 +90,7 @@ class ChessAutoGame : public ChessGame{
     while (arrayPtr < newArrayPtr) incrementState();
     return true;
   }
+
   void update(){
     int playerInput = ChessPlayerKeyboardInput::getDirection();
     if (!playerInput) return;

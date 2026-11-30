@@ -235,6 +235,9 @@ class ChessState{
     inline int getNumberMoves() const{
         return this->halfMoveCounter / 2;
     }
+    inline const StateArray& getStateArray() const{
+        return this->stateArray;
+    }
     protected:
     inline void clearEnpassantPosition() {
         this->enpassantMove = INVALID_POS; 

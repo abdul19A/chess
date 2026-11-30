@@ -14,7 +14,7 @@ namespace Input{
 typedef char Piece;
 typedef uint8_t Position;
 typedef std::pair<Position, Position> Move;
-typedef std::pair<Position, std::set<Position>> Moves; 
+typedef std::pair<Position, std::set<Position>> Moves;  
 
 const Position INVALID_POS = 0xFF;
 const Move INVALID_MOVE = Move(INVALID_POS, INVALID_POS);
@@ -33,6 +33,14 @@ namespace Promotion{
     };
     std::vector<Piece> order = {'q','n','r','b'};
 }
+
+struct MovePackage{
+    Position from;
+    Position to;
+    Promotion::choice promotionChoice;
+    MovePackage(Position from, Position to, Promotion::choice promotionChoice) : from(from), to(to), promotionChoice(promotionChoice) {};
+    MovePackage(Position from, Position to) : from(from), to(to), promotionChoice(Promotion::none) {};
+};
 
 struct PieceAttribute{
     short value;

@@ -23,40 +23,40 @@ build:
 	mkdir build
 
 # building
-build/debug_pvp: $(PVP_ARGS)
+build/debug_pvp: $(PVP_ARGS) build
 	@echo 'compiling pvp debug: $(PVP_ARGS)'
 	$(CC) $(CFLAGS) $(DEBUG) pvp.cpp -o build/debug_pvp $(LIBS)
 
-build/debug_replay: $(REPLAY_ARGS)
+build/debug_replay: $(REPLAY_ARGS) build
 	@echo 'compiling replay debug'
 	$(CC) $(CFLAGS) $(DEBUG) replay.cpp -o build/debug_replay $(LIBS)
 
-build/debug_no_optimization_pvp: $(PVP_ARGS)
+build/debug_no_optimization_pvp: $(PVP_ARGS) build
 	@echo 'compiling pvp debug (no optimizations)'
 	$(CC) $(DEBUG) pvp.cpp -o build/debug_pvp $(LIBS)
 
-build/debug_no_optimization_replay: $(REPLAY_ARGS)
+build/debug_no_optimization_replay: $(REPLAY_ARGS) build
 	@echo 'compiling replay debug (no optimizations)'
 	$(CC) $(DEBUG) replay.cpp -o build/debug_replay $(LIBS)
 
-build/release_pvp: $(PVP_ARGS)
+build/release_pvp: $(PVP_ARGS) build
 	@echo 'compiling pvp release'
 	$(CC) $(CFLAGS) pvp.cpp -o build/release_pvp $(LIBS)
 
-build/release_replay: $(REPLAY_ARGS)
+build/release_replay: $(REPLAY_ARGS) build
 	@echo 'compiling replay release'
 	$(CC) $(CFLAGS) replay.cpp -o build/release_replay $(LIBS)
 
 # build tests
-build/test_replay: tests/replay_test.cpp $(REPLAY_ARGS)
+build/test_replay: tests/replay_test.cpp $(REPLAY_ARGS) build
 	@echo 'compiling replay testing'
 	$(CC) $(CFLAGS) tests/replay_test.cpp -o build/test_replay $(LIBS)
 	
-build/test_bitset: tests/tinybitset_test.cpp $(TESTING_ARGS)
+build/test_bitset: tests/tinybitset_test.cpp $(TESTING_ARGS) build
 	@echo 'compiling bitset testing'
 	$(CC) $(CFLAGS) tests/tinybitset_test.cpp -o build/test_bitset $(LIBS)
 
-build/test_size: tests/size_test.cpp $(TESTING_ARGS)
+build/test_size: tests/size_test.cpp $(TESTING_ARGS) build
 	@echo 'compiling sizing testing'
 	$(CC) $(CFLAGS) tests/size_test.cpp -o build/test_size $(LIBS)
 

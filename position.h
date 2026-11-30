@@ -246,97 +246,6 @@ class ChessPosition : public ChessState{
         filterEmptyMoves();
     }
     
-    ChessPosition getNextPosition(Position from, Position to, Promotion::choice choice) const{
-        ChessPosition nextPosition(*this);
-        Piece pieceFrom = getPiece(from);
-        Piece pieceTo = getPiece(to);
-        Piece pieceType = getUncoloredPiece(pieceFrom);
-        Position rowFrom = getRow(from);
-        Position colFrom = getCol(from);
-        Position rowTo = getRow(to);
-        Position colTo = getCol(to);
-        Position relRowFrom = getRelativeRow(from);
-        Position relRowTo = getRelativeRow(to);
-
-        bool pieceIsWhite = isWhiteColor(pieceFrom);
-        bool addNewEnpassantPosition = false;
-        int dy = getRelativeDy(from);
-        bool playedPawnMove = false;
-
-        // start playing move
-        if (pieceType == 'p'){
-            if (to == getEnpassantPosition()){ // take enpassant
-                nextPosition.killPiece(movePosition(to, 0, pieceIsWhite? 1: -1)); // the only usage of deleting a piece
-            }
-            else if (rowTo-rowFrom == dy+dy){ // double move
-                addNewEnpassantPosition = true;
-            }
-            else if (relRowFrom == 6 && choice != Promotion::none){ // promotion move, also let the filter skip over this
-                nextPosition.PromotePiece(from, to, choice);
-            }
-            playedPawnMove = true;   
-        }
-
-        if (pieceType == 'k'){ // any king move results in castling being disabled
-            // move rooks 
-            if (colTo-colFrom == 2 && nextPosition.canCastleKingside(pieceIsWhite)){
-                nextPosition.MovePieceRaw(getPosition(7, rowFrom), getPosition(5, rowFrom));
-            }
-            else if (colTo-colFrom == -2 && nextPosition.canCastleQueenside(pieceIsWhite)){
-                nextPosition.MovePieceRaw(getPosition(0, rowFrom), getPosition(3, rowFrom));
-            }
-            nextPosition.disableQueensideCastle(pieceIsWhite);
-            nextPosition.disableKingsideCastle(pieceIsWhite);
-            
-        }
-        else if (pieceType == 'r'){ // any rook move disables castling for its side
-            if (colFrom == 7 && relRowFrom == 0){
-                nextPosition.disableKingsideCastle(pieceIsWhite);
-            }
-            else if (colFrom == 1 && relRowFrom == 0) {
-                nextPosition.disableQueensideCastle(pieceIsWhite);
-            }
-        }
-        if (pieceTo != ' '){
-            // taking a piece
-
-            // taking a rook results in disabling castling
-            if (getUncoloredPiece(pieceTo) == 'r' 
-             && nextPosition.canCastleKingside(!pieceIsWhite)
-             && relRowTo == 0 && colTo == 7){
-            nextPosition.disableKingsideCastle(!pieceIsWhite);
-            }
-            else if (getUncoloredPiece(pieceTo) == 'r' 
-             && nextPosition.canCastleQueenside(!pieceIsWhite)
-             && relRowTo == 0 && colTo == 0){
-            nextPosition.disableQueensideCastle(!pieceIsWhite);
-            }
-            
-        }
-        // reset after each move as you can only enpassant as soon as you get the opportunity
-        nextPosition.clearEnpassantPosition();
-
-        // update enpassant possition
-        if (addNewEnpassantPosition)
-            nextPosition.setEnpassantPosition(movePosition(from, 0, dy));
-
-        // 50 move rule
-        if (nextPosition.getPiece(to) != ' ' || playedPawnMove){
-            nextPosition.resetFiftyMoveRule();
-        }
-        else {
-            nextPosition.incrementFiftyMoveRule();
-        }
-
-         // we already moved the promoted pawn, but if this is not a promotion, make sure to move it 
-        if (choice == Promotion::none)
-            nextPosition.MovePieceRaw(from, to);
-        
-        // update the next position
-        nextPosition.incrementHalfMove();
-        nextPosition.PopulateMoves();
-        return nextPosition;
-    }
     std::string describeMove(Position from, Position to){
         std::ostringstream oss;
         Piece piece = getPiece(from);
@@ -464,9 +373,119 @@ class ChessPosition : public ChessState{
     }
 
     public:
-    std::pair<Move, Promotion::choice> decodeChessMove(std::string_view chessMove){
-        std::pair<Move, Promotion::choice> result;
+    std::set<MovePackage> getAllPossibleNextMoves() const{
+        std::set<MovePackage> result;
         
+        for (const auto& mv: PossibleMoves){
+            Position from = mv.first;
+            if (isPromotingPiece(from)){ // is a pawn ready to promote (if one move exists, all its moves result in promotion)
+                for (Position to: mv.second){
+                    result.emplace(MovePackage(from, to, Promotion::queen));
+                    result.emplace(MovePackage(from, to, Promotion::rook));
+                    result.emplace(MovePackage(from, to, Promotion::knight));
+                    result.emplace(MovePackage(from, to, Promotion::bishop));
+                }
+            }
+            else {
+                for (Position to: mv.second){
+                    result.emplace(MovePackage(from, to));
+                }
+            }
+        }
+        return result;
+    }
+    ChessPosition getNextPosition(Position from, Position to, Promotion::choice choice) const{
+        ChessPosition nextPosition(*this);
+        Piece pieceFrom = getPiece(from);
+        Piece pieceTo = getPiece(to);
+        Piece pieceType = getUncoloredPiece(pieceFrom);
+        Position rowFrom = getRow(from);
+        Position colFrom = getCol(from);
+        Position rowTo = getRow(to);
+        Position colTo = getCol(to);
+        Position relRowFrom = getRelativeRow(from);
+        Position relRowTo = getRelativeRow(to);
+
+        bool pieceIsWhite = isWhiteColor(pieceFrom);
+        bool addNewEnpassantPosition = false;
+        int dy = getRelativeDy(from);
+        bool playedPawnMove = false;
+
+        // start playing move
+        if (pieceType == 'p'){
+            if (to == getEnpassantPosition()){ // take enpassant
+                nextPosition.killPiece(movePosition(to, 0, pieceIsWhite? 1: -1)); // the only usage of deleting a piece
+            }
+            else if (rowTo-rowFrom == dy+dy){ // double move
+                addNewEnpassantPosition = true;
+            }
+            else if (relRowFrom == 6 && choice != Promotion::none){ // promotion move, also let the filter skip over this
+                nextPosition.PromotePiece(from, to, choice);
+            }
+            playedPawnMove = true;   
+        }
+
+        if (pieceType == 'k'){ // any king move results in castling being disabled
+            // move rooks 
+            if (colTo-colFrom == 2 && nextPosition.canCastleKingside(pieceIsWhite)){
+                nextPosition.MovePieceRaw(getPosition(7, rowFrom), getPosition(5, rowFrom));
+            }
+            else if (colTo-colFrom == -2 && nextPosition.canCastleQueenside(pieceIsWhite)){
+                nextPosition.MovePieceRaw(getPosition(0, rowFrom), getPosition(3, rowFrom));
+            }
+            nextPosition.disableQueensideCastle(pieceIsWhite);
+            nextPosition.disableKingsideCastle(pieceIsWhite);
+            
+        }
+        else if (pieceType == 'r'){ // any rook move disables castling for its side
+            if (colFrom == 7 && relRowFrom == 0){
+                nextPosition.disableKingsideCastle(pieceIsWhite);
+            }
+            else if (colFrom == 1 && relRowFrom == 0) {
+                nextPosition.disableQueensideCastle(pieceIsWhite);
+            }
+        }
+        if (pieceTo != ' '){
+            // taking a piece
+
+            // taking a rook results in disabling castling
+            if (getUncoloredPiece(pieceTo) == 'r' 
+             && nextPosition.canCastleKingside(!pieceIsWhite)
+             && relRowTo == 0 && colTo == 7){
+            nextPosition.disableKingsideCastle(!pieceIsWhite);
+            }
+            else if (getUncoloredPiece(pieceTo) == 'r' 
+             && nextPosition.canCastleQueenside(!pieceIsWhite)
+             && relRowTo == 0 && colTo == 0){
+            nextPosition.disableQueensideCastle(!pieceIsWhite);
+            }
+            
+        }
+        // reset after each move as you can only enpassant as soon as you get the opportunity
+        nextPosition.clearEnpassantPosition();
+
+        // update enpassant possition
+        if (addNewEnpassantPosition)
+            nextPosition.setEnpassantPosition(movePosition(from, 0, dy));
+
+        // 50 move rule
+        if (nextPosition.getPiece(to) != ' ' || playedPawnMove){
+            nextPosition.resetFiftyMoveRule();
+        }
+        else {
+            nextPosition.incrementFiftyMoveRule();
+        }
+
+         // we already moved the promoted pawn, but if this is not a promotion, make sure to move it 
+        if (choice == Promotion::none)
+            nextPosition.MovePieceRaw(from, to);
+        
+        // update the next position
+        nextPosition.incrementHalfMove();
+        nextPosition.PopulateMoves();
+        return nextPosition;
+    }
+    MovePackage decodeChessMove(std::string_view chessMove){
         char first = chessMove[0];
         char last = chessMove[chessMove.size()-1];
         Position from;
@@ -478,11 +497,11 @@ class ChessPosition : public ChessState{
         // castling
         if (chessMove == "O-O-O"){
             from = isWhiteToMove()? this->WhiteKingPosition : this->BlackKingPosition;
-            return {{from, movePosition(from, -2, 0)}, Promotion::none};
+            return {from, movePosition(from, -2, 0), Promotion::none};
         }
         else if (chessMove == "O-O"){
             from = isWhiteToMove()? this->WhiteKingPosition : this->BlackKingPosition;
-            return {{from, movePosition(from, 2, 0)}, Promotion::none};
+            return {from, movePosition(from, 2, 0), Promotion::none};
         }
 
         // piece moves
@@ -515,7 +534,7 @@ class ChessPosition : public ChessState{
             else if (chessMove.size() != 1) throw std::runtime_error("Invalid str size");
 
             from = searchForMoveFrom(piece, to, file_hint, rank_hint);
-            return {{from, to}, Promotion::none};
+            return {from, to, Promotion::none};
         }
         else { // pawn moves
             Promotion::choice choice = Promotion::none;
@@ -528,24 +547,14 @@ class ChessPosition : public ChessState{
             std::string last2(chessMove.substr(chessMove.size() - 2));
             chessMove = chessMove.substr(0, chessMove.size()-2);
 
-            char file_hint;
-            if (chessMove.size() > 0 && chessMove.at(chessMove.size()-1) == 'x'){
+            if (chessMove.size() > 0 && chessMove.at(chessMove.size()-1) == 'x'){ // ignore these
                 chessMove = chessMove.substr(0, chessMove.size()-1);
-                file_hint = chessMove[0];
             }
              
             Position to = getIndexPosition(last2);
             from = searchForMoveFrom('P', to, chessMove[0]);
-            return {{from, to}, choice};
+            return {from, to, choice};
         }
-
-        // Qxe4+
-        // Qe4#
-        // O-O-O
-        // e4
-        // exd5
-        //Qee4
-        //Q1e4
     }
     bool isMovingPiece(Position piece) const{
         if (PossibleMoves.find(piece) == PossibleMoves.end()) return false;
@@ -614,12 +623,15 @@ class ChessPosition : public ChessState{
     bool isGameOver() const{
         return (getFiftyMoveRuleCounter() >= 50 || this->PossibleMoves.size() == 0);
     }
-    void update(Position from, Position to, Promotion::choice possiblePromotion = Promotion::none){
+           void update(Position from, Position to, Promotion::choice possiblePromotion = Promotion::none){
         std::string moveStr = describeMove(from, to);  
         *this = getNextPosition(from, to, possiblePromotion);
         this->toMoveIsChecked = isInCheck(isWhiteToMove());
         applyAllFilters();
         std::string effectsStr = describeMoveEffects(from, to, possiblePromotion);
         this->playedMoveString = moveStr + effectsStr;
+    }
+    inline void update(MovePackage mvpkg){
+        update(mvpkg.from, mvpkg.to, mvpkg.promotionChoice);
     }
 };
